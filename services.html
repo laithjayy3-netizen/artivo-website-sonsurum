@@ -1,0 +1,2088 @@
+<!-- services.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services | Artivo Architecture</title>
+  <meta name="description" content="Artivo's architectural and interior design production services, from dimensioned 2D drawings to 3D design, modeling and final visualization.">
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/chat-widget.css">
+
+  <!-- GSAP (optional, but for consistency) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #040006;
+      --bg-deep: #0a000f;
+      --surface: #0f0118;
+      --muted: #9a8aaa;
+      --border: #2a1540;
+      --accent: #6b21a5;
+      --accent-light: #8b3dff;
+      --glow: #a855f7;
+      --gradient: linear-gradient(135deg, #6b21a5, #a855f7);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: none; /* إخفاء المؤشر الافتراضي */
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* مؤشر الفأرة المخصص - بدون ضبابية ومصغر */
+    .custom-cursor {
+      width: 25px;
+      height: 25px;
+      border: 2px solid var(--accent-light);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, border-color 0.2s, background-color 0.2s;
+      box-shadow: 0 0 15px var(--glow);
+    }
+    .custom-cursor.hover {
+      width: 40px;
+      height: 40px;
+      border-color: var(--glow);
+      background-color: rgba(168, 85, 247, 0.1);
+      box-shadow: 0 0 30px var(--glow);
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(107,33,165,0.08) 0%, transparent 50%);
+    }
+
+    .content-wrapper {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Glass effect */
+    .glass {
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* Gradient text */
+    .text-gradient {
+      background: linear-gradient(to right, #6b21a5, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Header */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100; /* منخفض نسبياً لكي لا يغطي القائمة الجانبية */
+      padding: 1.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    .header.scrolled {
+      background: rgba(4,0,6,0.6);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(107,33,165,0.2);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      overflow: hidden;
+      font-family: 'Syne', sans-serif;
+      z-index: 102; /* أعلى من الهيدر */
+      position: relative;
+    }
+
+    .logo-main {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .logo-short {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 0.25rem;
+      opacity: 1;
+      transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    .logo-full {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #fff;
+      margin-left: 0.25rem;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    .logo:hover .logo-short {
+      opacity: 0;
+      max-width: 0;
+    }
+
+    .logo:hover .logo-full {
+      opacity: 1;
+      max-width: 200px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .nav-link {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), var(--glow));
+      transition: width 0.4s ease;
+    }
+
+    .nav-link:hover { color: #fff; }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link.active { color: var(--accent); }
+
+    /* زر LET'S TALK */
+    .lets-talk-btn {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      background: transparent;
+      border: 1.5px solid var(--accent);
+      border-radius: 30px;
+      padding: 0.5rem 1.5rem;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 10px rgba(107,33,165,0.3);
+      margin-left: 1rem;
+    }
+    .lets-talk-btn:hover {
+      background: var(--gradient);
+      border-color: transparent;
+      box-shadow: 0 0 20px var(--glow);
+      transform: scale(1.05);
+    }
+
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      z-index: 101;
+    }
+    .menu-toggle span {
+      width: 28px;
+      height: 1px;
+      background: #fff;
+    }
+
+    /* About Hero */
+    .about-hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 4rem;
+      text-align: center;
+    }
+    .about-statement {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 300;
+      line-height: 1.3;
+      max-width: 900px;
+    }
+    .about-statement span {
+      background: linear-gradient(135deg, #6b21a5, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Content */
+    .about-content {
+      padding: 0 4rem 8rem;
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 6rem;
+      align-items: start;
+    }
+    .about-sidebar {
+      position: sticky;
+      top: 8rem;
+    }
+    .about-label {
+      font-size: 0.625rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+    }
+    .stat-item {
+      border-left: 2px solid var(--border);
+      padding-left: 1.5rem;
+      margin-bottom: 2rem;
+      transition: border-color 0.3s;
+    }
+    .stat-item:hover { border-color: var(--accent); }
+    .stat-number {
+      font-family: 'Syne', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 300;
+      background: linear-gradient(135deg, #6b21a5, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+    .about-main h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 500;
+      margin-bottom: 2rem;
+    }
+    .about-main p {
+      color: var(--muted);
+      line-height: 2;
+      margin-bottom: 2rem;
+      font-size: 1.125rem;
+    }
+
+    /* Cards */
+    .philosophy-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 4rem;
+    }
+    .glass-card {
+      background: rgba(15, 1, 24, 0.4);
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s ease;
+      backdrop-filter: blur(10px);
+    }
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+    .glass-card:hover::before { transform: translateX(0); }
+    .glass-card:hover { border-color: rgba(107,33,165,0.5); transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      border-radius: 50%;
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .card-text {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* Team */
+    .team-section {
+      padding: 6rem 4rem;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(180deg, transparent, rgba(10, 0, 15, 0.5));
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3rem;
+    }
+    .team-member { text-align: center; }
+    .member-image {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      margin: 0 auto 1.5rem;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      transition: all 0.4s ease;
+      position: relative;
+    }
+    .member-image::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .team-member:hover .member-image { border-color: var(--accent); transform: scale(1.05); }
+    .team-member:hover .member-image::after { opacity: 1; }
+    .member-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 0.25rem;
+    }
+    .member-role {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+      padding: 6rem 4rem 2rem;
+    }
+    .footer-content {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 4rem;
+    }
+    .footer-brand p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 1.5rem;
+      max-width: 300px;
+      line-height: 1.7;
+    }
+    .footer-title {
+      font-size: 0.625rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color 0.3s ease;
+    }
+    .footer-links a:hover { color: #fff; }
+    .footer-contact .social-links {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .footer-contact .social-links a {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: all 0.3s ease;
+    }
+    .footer-contact .social-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(107,33,165,0.1);
+    }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+    .footer-copyright {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    @media (max-width: 1024px) {
+      .about-content { grid-template-columns: 1fr; }
+      .philosophy-cards { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-content { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 1rem 1.5rem; }
+      
+      /* 
+         ===== إصلاح جذري لمشكلة القائمة في الهاتف ===== 
+         رفع Z-Index وتثبيت الأبعاد والخلفية 
+      */
+      .nav-links {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: #040006; /* لون خلفية صريح وداكن */
+        z-index: 9999; /* أعلى من أي عنصر آخر في الصفحة */
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      }
+      
+      .nav-links.active { 
+        opacity: 1; 
+        visibility: visible; 
+      }
+
+      .nav-link { font-size: 1.5rem; }
+      .lets-talk-btn {
+        margin-left: 0;
+        margin-top: 1rem;
+        font-size: 1rem;
+        padding: 0.7rem 2rem;
+      }
+      .menu-toggle { 
+        display: flex; 
+        z-index: 10000; /* أعلى من القائمة لضمان إمكانية النقر عليه */
+      }
+      .about-hero { padding: 10rem 1.5rem 4rem; }
+      .about-content { padding: 0 1.5rem 4rem; }
+      
+      /* ===== إلغاء الثبات (sticky) للشريط الجانبي في الهاتف ===== */
+      .about-sidebar {
+        position: relative; 
+        top: auto; 
+        margin-bottom: 3rem; 
+      }
+      .team-grid { grid-template-columns: 1fr; }
+      .footer { padding: 4rem 1.5rem 2rem; }
+      .footer-content { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-bottom { flex-direction: column; gap: 1.5rem; }
+      
+      .custom-cursor {
+        display: none;
+      }
+      * {
+        cursor: auto;
+      }
+    }
+
+
+    /* ===== ARTIVO GLOBAL VISUAL SYNC 2026 ===== */
+    :root {
+      --bg: #02030a;
+      --bg-deep: #05030d;
+      --surface: rgba(12, 10, 28, 0.72);
+      --surface-strong: rgba(14, 12, 32, 0.88);
+      --muted: #b8abc8;
+      --border: rgba(174, 140, 255, 0.18);
+      --accent: #8b5cf6;
+      --accent-light: #38bdf8;
+      --accent-pink: #f472b6;
+      --accent-warm: #fb7185;
+      --glow: #a78bfa;
+      --c1: #38bdf8;
+      --c2: #8b5cf6;
+      --c3: #f472b6;
+      --c4: #fb7185;
+      --gradient: linear-gradient(120deg, #38bdf8 0%, #8b5cf6 38%, #f472b6 72%, #fb7185 100%);
+      --gradient-soft: linear-gradient(135deg, rgba(56,189,248,.92), rgba(139,92,246,.92) 45%, rgba(244,114,182,.92));
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background:
+        radial-gradient(circle at 16% 12%, rgba(56,189,248,.10), transparent 26rem),
+        radial-gradient(circle at 84% 18%, rgba(244,114,182,.12), transparent 25rem),
+        radial-gradient(circle at 50% 88%, rgba(139,92,246,.12), transparent 30rem),
+        var(--bg) !important;
+      color: #fff;
+    }
+
+    .ambient-overlay {
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(56,189,248,0.10) 0%, transparent 58%),
+        radial-gradient(ellipse 44% 38% at 78% 20%, rgba(244,114,182,0.08) 0%, transparent 60%),
+        linear-gradient(180deg, rgba(2,3,10,0.12), rgba(2,3,10,0.38)) !important;
+    }
+
+    .custom-cursor {
+      border-color: rgba(56,189,248,.92) !important;
+      box-shadow: 0 0 16px rgba(56,189,248,.45), 0 0 34px rgba(244,114,182,.18) !important;
+      mix-blend-mode: normal;
+    }
+
+    .custom-cursor.hover {
+      border-color: rgba(244,114,182,.94) !important;
+      background: rgba(139,92,246,.10) !important;
+      box-shadow: 0 0 22px rgba(56,189,248,.45), 0 0 46px rgba(244,114,182,.30) !important;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--c1), var(--c2), var(--c3)) !important;
+    }
+
+    .header {
+      isolation: isolate;
+    }
+
+    .header.scrolled {
+      background: rgba(2, 3, 10, 0.62) !important;
+      backdrop-filter: blur(18px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+      border-bottom: 1px solid rgba(174, 140, 255, 0.16) !important;
+      box-shadow: 0 14px 40px rgba(0,0,0,.18) !important;
+    }
+
+    .logo-main,
+    .logo-short,
+    .nav-link.active,
+    .footer-title,
+    .project-category,
+    .meta-label,
+    .about-label,
+    .contact-label,
+    .member-role {
+      color: var(--accent-light) !important;
+    }
+
+    .logo-full { color: rgba(255,255,255,.92) !important; }
+
+    .nav-link {
+      color: rgba(184,171,200,.82) !important;
+      transition: color .28s ease, opacity .28s ease;
+    }
+
+    .nav-link::after {
+      background: var(--gradient) !important;
+      height: 1px !important;
+      box-shadow: 0 0 16px rgba(56,189,248,.35);
+    }
+
+    .nav-link:hover { color: #fff !important; }
+
+    .lets-talk-btn {
+      border-color: rgba(56,189,248,.48) !important;
+      background: rgba(255,255,255,.035) !important;
+      backdrop-filter: blur(14px) saturate(130%);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.035) inset, 0 0 22px rgba(56,189,248,.12) !important;
+    }
+
+    .lets-talk-btn:hover {
+      background: var(--gradient) !important;
+      border-color: transparent !important;
+      box-shadow: 0 14px 45px rgba(139,92,246,.32), 0 0 36px rgba(56,189,248,.20) !important;
+      transform: translateY(-2px) scale(1.03) !important;
+    }
+
+    .text-gradient,
+    .page-title span,
+    .about-statement span,
+    .contact-title span,
+    .stat-number,
+    .project-title span {
+      background: var(--gradient) !important;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      background-clip: text !important;
+    }
+
+    .page-title,
+    .about-statement,
+    .contact-title,
+    .project-title {
+      letter-spacing: -0.045em;
+      text-shadow: 0 28px 90px rgba(0,0,0,.34);
+    }
+
+    .page-header,
+    .about-hero,
+    .contact-container,
+    .project-hero,
+    .project-info-section,
+    .snap-section {
+      position: relative;
+    }
+
+    .glass-card,
+    .project-item,
+    .gallery-item,
+    .map-container,
+    .bot-panel,
+    .meta-item,
+    .stat-item {
+      border-color: rgba(174,140,255,.18) !important;
+    }
+
+    .glass-card,
+    .map-container {
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.060), rgba(255,255,255,.020)) !important;
+      backdrop-filter: blur(18px) saturate(135%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+      box-shadow: 0 24px 80px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.05) !important;
+    }
+
+    .glass-card::before,
+    .map-container::before,
+    .project-item::before {
+      background: linear-gradient(135deg, var(--c1), var(--c2), var(--c3), var(--c4)) !important;
+    }
+
+    .glass-card:hover,
+    .map-container:hover,
+    .gallery-item:hover,
+    .project-item:hover {
+      border-color: rgba(56,189,248,.35) !important;
+      box-shadow: 0 26px 85px rgba(0,0,0,.34), 0 0 44px rgba(139,92,246,.16) !important;
+    }
+
+    .footer {
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(56,189,248,.10), transparent 28rem),
+        radial-gradient(circle at 84% 22%, rgba(244,114,182,.08), transparent 26rem),
+        rgba(5,3,13,.96) !important;
+      border-top: 1px solid rgba(174,140,255,.16) !important;
+    }
+
+    .footer::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 4rem;
+      right: 4rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56,189,248,.45), rgba(244,114,182,.38), transparent);
+      pointer-events: none;
+    }
+
+    .footer-links a,
+    .footer-brand p,
+    .footer-copyright,
+    .contact-text,
+    .project-description p,
+    .about-main p,
+    .card-text,
+    .stat-label,
+    .page-subtitle {
+      color: rgba(184,171,200,.86) !important;
+    }
+
+    .footer-links a:hover,
+    .contact-item:hover,
+    .project-view:hover,
+    .back-link:hover {
+      color: #fff !important;
+    }
+
+    .footer-contact .social-links a,
+    .social-row a {
+      border-color: rgba(174,140,255,.18) !important;
+      background: rgba(255,255,255,.025) !important;
+      border-radius: 999px;
+    }
+
+    .footer-contact .social-links a:hover,
+    .social-row a:hover {
+      color: var(--accent-light) !important;
+      border-color: rgba(56,189,248,.42) !important;
+      background: rgba(56,189,248,.08) !important;
+      box-shadow: 0 0 24px rgba(56,189,248,.14) !important;
+      transform: translateY(-2px);
+    }
+
+
+    @media (max-width: 768px) {
+      .footer::before { left: 1.5rem; right: 1.5rem; }
+      .header.scrolled { backdrop-filter: blur(14px) saturate(130%) !important; }
+    }
+
+
+    /* ===== ABOUT PAGE VISUAL REFINEMENT ===== */
+    .about-hero {
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(139,92,246,.12), transparent 36rem),
+        radial-gradient(circle at 24% 48%, rgba(56,189,248,.08), transparent 28rem),
+        radial-gradient(circle at 80% 52%, rgba(244,114,182,.08), transparent 30rem);
+    }
+
+    .about-statement {
+      font-weight: 500 !important;
+      line-height: 1.08 !important;
+      max-width: 1040px !important;
+    }
+
+    .about-sidebar {
+      background: rgba(255,255,255,.025);
+      border: 1px solid rgba(174,140,255,.12);
+      border-radius: 26px;
+      padding: 2rem;
+      backdrop-filter: blur(16px) saturate(130%);
+      -webkit-backdrop-filter: blur(16px) saturate(130%);
+    }
+
+    .stat-item {
+      border-left-color: rgba(174,140,255,.16) !important;
+    }
+
+    .stat-item:hover { border-color: var(--accent-light) !important; }
+
+    .about-main h3 {
+      letter-spacing: -.035em;
+    }
+
+    .philosophy-cards {
+      gap: 1.35rem !important;
+    }
+
+    .glass-card {
+      border-radius: 24px !important;
+      padding: 2.2rem !important;
+    }
+
+    .card-icon {
+      border-color: rgba(56,189,248,.38) !important;
+      color: var(--accent-light) !important;
+      background: rgba(56,189,248,.055);
+      box-shadow: 0 0 26px rgba(56,189,248,.10);
+    }
+
+    .team-section {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56,189,248,.08), transparent 30rem),
+        linear-gradient(180deg, transparent, rgba(5,3,13,.72)) !important;
+      border-top-color: rgba(174,140,255,.14) !important;
+    }
+
+    .member-image {
+      border-color: rgba(174,140,255,.22) !important;
+      box-shadow: 0 18px 55px rgba(0,0,0,.24);
+    }
+
+    .team-member:hover .member-image {
+      border-color: rgba(56,189,248,.46) !important;
+      box-shadow: 0 0 34px rgba(56,189,248,.16);
+    }
+
+    @media (max-width: 768px) {
+      .about-sidebar { position: relative; top: auto; border-radius: 22px; padding: 1.5rem; }
+      .glass-card { border-radius: 20px !important; }
+    }
+
+  
+/* =========================================================
+   ARTIVO ABOUT — HOMEPAGE VISUAL SYSTEM
+   Matches the approved ARTIVO ivory / olive identity.
+   Content, links, image paths and existing page functionality
+   remain untouched.
+   ========================================================= */
+
+:root{
+  --bg:#171914;
+  --bg-deep:#1a1e17;
+  --surface:#f0eee6;
+  --muted:#6b7065;
+  --border:rgba(50,57,43,.15);
+  --accent:#7f8f64;
+  --accent-light:#cfd7b7;
+  --glow:#aeb99a;
+  --olive-deep:#22271e;
+  --olive:#7f8f64;
+  --olive-soft:#cfd7b7;
+  --sage:#aeb99a;
+  --ivory:#f5f3eb;
+  --sand:#e8e4d7;
+  --ink-soft:#3f453a;
+  --paper:#e9e6dc;
+}
+
+html{
+  scroll-behavior:smooth;
+  background:var(--ivory);
+}
+
+body{
+  font-family:"DM Sans","Inter",sans-serif !important;
+  background:
+    radial-gradient(circle at 12% 10%,rgba(207,215,183,.16),transparent 24rem),
+    radial-gradient(circle at 86% 18%,rgba(174,185,154,.10),transparent 28rem),
+    var(--ivory) !important;
+  color:#24291f !important;
+  -webkit-font-smoothing:antialiased;
+}
+
+#bgCanvas{
+  opacity:.16 !important;
+}
+
+.ambient-overlay{
+  background:
+    radial-gradient(ellipse 75% 48% at 50% 0%,rgba(207,215,183,.16) 0%,transparent 58%),
+    radial-gradient(ellipse 42% 34% at 78% 20%,rgba(174,185,154,.10) 0%,transparent 60%) !important;
+}
+
+.custom-cursor{
+  width:24px !important;
+  height:24px !important;
+  border:1px solid rgba(127,143,100,.70) !important;
+  box-shadow:0 0 0 4px rgba(207,215,183,.08),0 0 18px rgba(127,143,100,.18) !important;
+  background:rgba(245,243,235,.03);
+}
+.custom-cursor.hover{
+  width:38px !important;
+  height:38px !important;
+  border-color:#7f8f64 !important;
+  background:rgba(207,215,183,.10) !important;
+  box-shadow:0 0 0 6px rgba(207,215,183,.08),0 0 28px rgba(127,143,100,.22) !important;
+}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--ivory)}
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#7f8f64,#aeb99a) !important;
+  border-radius:2px;
+}
+
+/* Header — visually consistent with the approved homepage */
+.header{
+  position:absolute !important;
+  color:#f8f6ef;
+  padding:25px clamp(22px,5vw,82px) !important;
+  border-bottom:1px solid rgba(245,243,235,.16) !important;
+}
+.header.scrolled{
+  background:rgba(34,39,30,.74) !important;
+  backdrop-filter:blur(18px) saturate(125%) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(125%) !important;
+  border-bottom-color:rgba(207,215,183,.17) !important;
+  box-shadow:0 14px 40px rgba(22,26,18,.16) !important;
+}
+
+.logo-main,.logo-short{
+  color:#cfd7b7 !important;
+}
+.logo-full{
+  color:#faf8f1 !important;
+}
+.nav-links{gap:clamp(20px,3vw,52px)}
+.nav-link{
+  font-family:"DM Sans","Inter",sans-serif !important;
+  color:rgba(250,249,244,.72) !important;
+}
+.nav-link::after{
+  background:linear-gradient(90deg,#cfd7b7,#aeb99a) !important;
+  box-shadow:0 0 14px rgba(207,215,183,.20) !important;
+}
+.nav-link:hover,.nav-link.active{color:#cfd7b7 !important}
+.lets-talk-btn{
+  color:#f7f5ee !important;
+  border-color:rgba(207,215,183,.58) !important;
+  background:rgba(255,255,255,.035) !important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.035) inset,0 0 20px rgba(127,143,100,.12) !important;
+}
+.lets-talk-btn:hover{
+  background:linear-gradient(135deg,#cfd7b7,#a5b184) !important;
+  color:#23291f !important;
+  border-color:transparent !important;
+  box-shadow:0 14px 40px rgba(34,39,30,.20) !important;
+  transform:translateY(-2px) scale(1.03) !important;
+}
+.menu-toggle span{background:#f6f3eb !important}
+
+/* About Hero — same cinematic hierarchy as the homepage */
+.about-hero{
+  position:relative;
+  min-height:max(760px,90svh) !important;
+  overflow:hidden;
+  display:flex;
+  align-items:flex-end !important;
+  justify-content:flex-start !important;
+  padding:170px clamp(22px,8vw,132px) 90px !important;
+  text-align:left !important;
+  color:#f8f6ef !important;
+  background:
+    radial-gradient(circle at 76% 40%,rgba(174,185,154,.13),transparent 30rem),
+    linear-gradient(135deg,#20261d 0%,#171b15 56%,#11140f 100%) !important;
+  isolation:isolate;
+}
+.about-hero::before{
+  content:"ABOUT / ARTIVO";
+  position:absolute;
+  right:clamp(22px,5vw,82px);
+  top:50%;
+  transform:translateY(-50%);
+  writing-mode:vertical-rl;
+  color:rgba(245,243,235,.30);
+  font-family:"DM Sans",sans-serif;
+  font-size:.55rem;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  pointer-events:none;
+}
+.about-hero::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(90deg,rgba(17,20,14,.74) 0%,rgba(17,20,14,.35) 48%,rgba(17,20,14,.10) 100%),
+    linear-gradient(180deg,rgba(17,20,14,.12) 0%,transparent 48%,rgba(10,12,9,.68) 100%);
+  pointer-events:none;
+  z-index:0;
+}
+.about-statement{
+  position:relative;
+  z-index:2;
+  max-width:1050px !important;
+  font-family:"Manrope","DM Sans",sans-serif !important;
+  font-size:clamp(3.4rem,8.2vw,8.4rem) !important;
+  font-weight:500 !important;
+  line-height:.95 !important;
+  letter-spacing:-.085em !important;
+  text-wrap:balance;
+  text-shadow:0 18px 60px rgba(0,0,0,.26);
+  animation:aboutHeroIn 1s cubic-bezier(.16,1,.3,1) both;
+}
+.about-statement span{
+  background:linear-gradient(135deg,#cfd7b7,#a7b58c) !important;
+  -webkit-background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+  background-clip:text !important;
+}
+@keyframes aboutHeroIn{
+  from{opacity:0;transform:translateY(32px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* A quiet editorial divider under the hero */
+.about-content{
+  background:linear-gradient(180deg,#f5f3eb,#efede5) !important;
+  padding:clamp(78px,9vw,128px) clamp(22px,7vw,110px) clamp(92px,10vw,150px) !important;
+  grid-template-columns:minmax(240px,.72fr) minmax(0,1.28fr) !important;
+  gap:clamp(40px,7vw,110px) !important;
+}
+.about-sidebar{
+  position:sticky !important;
+  top:110px !important;
+  padding:28px 26px 18px !important;
+  border:1px solid rgba(55,62,47,.13) !important;
+  background:rgba(255,255,255,.42) !important;
+  border-radius:24px !important;
+  box-shadow:0 20px 55px rgba(39,44,33,.07),inset 0 1px 0 rgba(255,255,255,.75) !important;
+  backdrop-filter:blur(10px) !important;
+  -webkit-backdrop-filter:blur(10px) !important;
+}
+.about-label{
+  display:block;
+  color:#7b8962 !important;
+  margin-bottom:28px !important;
+  font-size:.62rem !important;
+  letter-spacing:.22em !important;
+}
+.stat-item{
+  border-left:1px solid rgba(127,143,100,.34) !important;
+  padding:12px 0 12px 20px !important;
+  margin-bottom:16px !important;
+  transition:transform .35s ease,border-color .35s ease,background .35s ease !important;
+}
+.stat-item:hover{
+  transform:translateX(4px);
+  border-left-color:#7f8f64 !important;
+}
+.stat-number{
+  font-family:"Manrope","DM Sans",sans-serif !important;
+  color:#252b20 !important;
+  background:none !important;
+  -webkit-text-fill-color:initial !important;
+  font-size:clamp(2.8rem,4.4vw,4.8rem) !important;
+  font-weight:500 !important;
+  letter-spacing:-.08em !important;
+}
+.stat-label{
+  color:#6a7065 !important;
+  font-size:.63rem !important;
+  letter-spacing:.12em !important;
+  text-transform:uppercase;
+  margin-top:8px !important;
+}
+
+.about-main h3{
+  font-family:"Manrope","DM Sans",sans-serif !important;
+  color:#20241e !important;
+  font-size:clamp(2.4rem,4.4vw,4.2rem) !important;
+  line-height:.98 !important;
+  letter-spacing:-.07em !important;
+  margin-bottom:28px !important;
+  text-wrap:balance;
+}
+.about-main p{
+  max-width:760px !important;
+  color:#65695e !important;
+  font-size:clamp(.98rem,1.25vw,1.12rem) !important;
+  line-height:1.95 !important;
+  margin-bottom:22px !important;
+  text-wrap:pretty;
+}
+
+/* Philosophy cards — light, architectural, restrained */
+.philosophy-cards{
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:14px !important;
+  margin-top:42px !important;
+}
+.glass-card{
+  min-height:250px;
+  padding:30px !important;
+  border:1px solid rgba(62,69,52,.12) !important;
+  border-radius:22px !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.74),rgba(238,236,227,.84)) !important;
+  box-shadow:0 18px 50px rgba(41,46,35,.06),inset 0 1px 0 rgba(255,255,255,.72) !important;
+  backdrop-filter:blur(10px) !important;
+  -webkit-backdrop-filter:blur(10px) !important;
+}
+.glass-card::before{
+  top:0 !important;
+  left:0 !important;
+  right:0 !important;
+  height:2px !important;
+  background:linear-gradient(90deg,transparent,#7f8f64,transparent) !important;
+  opacity:.80 !important;
+  transform:translateX(-100%) !important;
+}
+.glass-card:hover{
+  transform:translateY(-8px) !important;
+  border-color:rgba(127,143,100,.30) !important;
+  box-shadow:0 28px 70px rgba(41,46,35,.11),inset 0 1px 0 rgba(255,255,255,.82) !important;
+}
+.glass-card:hover::before{transform:translateX(0) !important}
+.card-icon{
+  width:50px !important;
+  height:50px !important;
+  border:1px solid rgba(127,143,100,.48) !important;
+  color:#6f7e59 !important;
+  background:rgba(207,215,183,.22) !important;
+  box-shadow:none !important;
+  margin-bottom:24px !important;
+}
+.card-title{
+  font-family:"Manrope","DM Sans",sans-serif !important;
+  color:#252a21 !important;
+  font-size:1.22rem !important;
+  letter-spacing:-.025em;
+}
+.card-text{
+  color:#6b7065 !important;
+  line-height:1.75 !important;
+}
+
+/* Team — same editorial light section rhythm */
+.team-section{
+  position:relative;
+  padding:clamp(84px,10vw,140px) clamp(22px,7vw,110px) !important;
+  border-top:1px solid rgba(43,49,37,.10) !important;
+  background:
+    radial-gradient(circle at 18% 0%,rgba(207,215,183,.15),transparent 28rem),
+    linear-gradient(180deg,#e9e6dc,#efede5) !important;
+}
+.team-section::before{
+  content:"04 / The people behind the work";
+  display:block;
+  margin-bottom:24px;
+  color:#777d70;
+  font-size:.62rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+.team-section > h2{
+  margin-bottom:54px !important;
+  color:#20241e !important;
+  font-family:"Manrope","DM Sans",sans-serif !important;
+  font-size:clamp(2.8rem,6vw,6rem) !important;
+  line-height:.95 !important;
+  letter-spacing:-.08em !important;
+}
+.team-section > h2 span{
+  color:#7b8962 !important;
+}
+.team-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:clamp(20px,3vw,44px) !important;
+}
+.team-member{
+  text-align:left !important;
+}
+.member-image{
+  width:100% !important;
+  height:auto !important;
+  aspect-ratio:4/5;
+  border-radius:0 !important;
+  margin:0 0 18px !important;
+  border:1px solid rgba(54,61,47,.14) !important;
+  background:#d9d5c9;
+  box-shadow:0 20px 55px rgba(42,47,38,.09) !important;
+  transition:transform .6s cubic-bezier(.16,1,.3,1),box-shadow .6s ease,border-color .4s ease !important;
+}
+.member-image::after{
+  inset:10px !important;
+  border-radius:0 !important;
+  border:1px solid rgba(207,215,183,.65) !important;
+  opacity:0 !important;
+}
+.member-image img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .8s cubic-bezier(.16,1,.3,1),filter .8s ease !important;
+}
+.team-member:hover .member-image{
+  transform:translateY(-8px) !important;
+  border-color:rgba(127,143,100,.36) !important;
+  box-shadow:0 28px 72px rgba(42,47,38,.13) !important;
+}
+.team-member:hover .member-image img{
+  transform:scale(1.035);
+  filter:saturate(.92) contrast(1.02);
+}
+.team-member:hover .member-image::after{opacity:1 !important}
+.member-name{
+  color:#262b22 !important;
+  font-family:"Manrope","DM Sans",sans-serif !important;
+  font-size:1.18rem !important;
+  letter-spacing:-.025em;
+}
+.member-role{
+  color:#7b8962 !important;
+  font-size:.60rem !important;
+  letter-spacing:.17em !important;
+}
+
+/* Footer — same dark olive anchor as homepage */
+.footer{
+  position:relative;
+  background:
+    radial-gradient(circle at 18% 0%,rgba(207,215,183,.10),transparent 28rem),
+    radial-gradient(circle at 82% 18%,rgba(174,185,154,.07),transparent 25rem),
+    #1a1e17 !important;
+  color:#e9e6dc !important;
+  border-top:1px solid rgba(207,215,183,.12) !important;
+  padding:76px clamp(22px,6vw,95px) 25px !important;
+}
+.footer::before{
+  content:"";
+  position:absolute;
+  top:0;left:clamp(22px,6vw,95px);right:clamp(22px,6vw,95px);
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(207,215,183,.42),transparent);
+}
+.footer-brand p,
+.footer-links a,
+.footer-copyright{
+  color:rgba(233,230,220,.64) !important;
+}
+.footer-title{color:#cfd7b7 !important}
+.footer-links a:hover{color:#e0e6ca !important}
+.footer-contact .social-links a{
+  border-color:rgba(233,230,220,.20) !important;
+  color:#dddacf !important;
+  background:rgba(255,255,255,.025) !important;
+  border-radius:50% !important;
+}
+.footer-contact .social-links a:hover{
+  border-color:rgba(207,215,183,.46) !important;
+  color:#cfd7b7 !important;
+  background:rgba(207,215,183,.08) !important;
+  transform:translateY(-2px);
+}
+
+/* Shared Chat — exact homepage palette */
+#artivoChatWidget{z-index:1000002 !important}
+#artivoChatWidget .artivo-chat-toggle{
+  width:64px !important;
+  height:64px !important;
+  background:linear-gradient(145deg,#dbe2c3 0%,#a8b58a 100%) !important;
+  color:#263022 !important;
+  border:1px solid rgba(47,58,37,.28) !important;
+  box-shadow:0 12px 30px rgba(34,39,30,.22),0 0 0 8px rgba(207,215,183,.10) !important;
+}
+#artivoChatWidget .artivo-chat-toggle::before{
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border:1px solid rgba(142,157,111,.28);
+  border-radius:50%;
+  animation:aboutChatPulse 2.8s ease-out infinite;
+  pointer-events:none;
+}
+#artivoChatWidget .artivo-chat-toggle:hover{
+  transform:scale(1.06) translateY(-2px);
+  box-shadow:0 16px 34px rgba(34,39,30,.26),0 0 0 10px rgba(207,215,183,.12) !important;
+}
+#artivoChatWidget .artivo-chat-toggle svg{
+  width:27px !important;
+  height:27px !important;
+  color:#283123 !important;
+  filter:none !important;
+}
+#artivoChatWidget .artivo-chat-panel{
+  background:rgba(28,33,24,.97) !important;
+  border:1px solid rgba(207,215,183,.24) !important;
+  box-shadow:0 24px 70px rgba(17,20,14,.34),0 0 0 1px rgba(207,215,183,.06) inset !important;
+  border-radius:22px !important;
+}
+#artivoChatWidget .artivo-chat-avatar,
+#artivoChatWidget .artivo-chat-send{
+  background:linear-gradient(145deg,#dbe2c3,#a8b58a) !important;
+  color:#283123 !important;
+}
+#artivoChatWidget .artivo-chat-avatar svg{color:#283123 !important}
+#artivoChatWidget .artivo-chat-online{border-color:#1c2118 !important;background:#94d37b !important}
+#artivoChatWidget .artivo-chat-name{color:#f5f3eb !important}
+#artivoChatWidget .artivo-chat-status{color:#aebd93 !important}
+#artivoChatWidget .artivo-chat-message.bot .artivo-chat-bubble{
+  background:rgba(127,143,100,.15) !important;
+  border-color:rgba(177,192,148,.20) !important;
+}
+#artivoChatWidget .artivo-chat-message.user .artivo-chat-bubble{
+  background:linear-gradient(145deg,#84936a,#687451) !important;
+}
+#artivoChatWidget .artivo-chat-input{
+  border-color:rgba(207,215,183,.20) !important;
+  background:rgba(255,255,255,.045) !important;
+}
+#artivoChatWidget .artivo-chat-input:focus{border-color:rgba(207,215,183,.55) !important}
+#artivoChatWidget .artivo-chat-send svg{color:#273022 !important}
+#artivoChatWidget .artivo-chat-typing{
+  background:rgba(127,143,100,.15) !important;
+  border-color:rgba(177,192,148,.20) !important;
+}
+#artivoChatWidget .artivo-chat-typing span{background:#cfd7b7 !important}
+#artivoChatWidget .artivo-chat-messages::-webkit-scrollbar-thumb{background:rgba(207,215,183,.28) !important}
+
+@keyframes aboutChatPulse{
+  0%{transform:scale(.92);opacity:.65}
+  72%,100%{transform:scale(1.18);opacity:0}
+}
+
+/* Responsive: careful typography and spacing for mobile */
+@media (max-width:1024px){
+  .about-content{
+    grid-template-columns:1fr !important;
+    gap:42px !important;
+  }
+  .about-sidebar{
+    position:relative !important;
+    top:auto !important;
+  }
+  .philosophy-cards{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  }
+  .team-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width:768px){
+  .header{
+    position:fixed !important;
+    padding:18px 22px !important;
+  }
+  .header.scrolled{
+    background:rgba(34,39,30,.88) !important;
+  }
+  .nav-links{
+    background:#22271e !important;
+  }
+  .nav-link{color:rgba(245,243,235,.78) !important}
+  .lets-talk-btn{
+    border-color:rgba(207,215,183,.55) !important;
+    color:#f6f3eb !important;
+  }
+
+  .about-hero{
+    min-height:100svh !important;
+    padding:150px 23px 62px !important;
+    align-items:flex-end !important;
+  }
+  .about-hero::before{
+    right:22px;
+    top:47%;
+    font-size:.48rem;
+  }
+  .about-statement{
+    font-size:clamp(3rem,14vw,5.4rem) !important;
+    line-height:.94 !important;
+    max-width:100% !important;
+  }
+
+  .about-content{
+    padding:78px 23px 90px !important;
+    gap:28px !important;
+  }
+  .about-sidebar{
+    border-radius:20px !important;
+    padding:24px 20px 14px !important;
+  }
+  .stat-item{
+    padding-left:16px !important;
+  }
+  .stat-number{
+    font-size:clamp(2.65rem,12vw,4.1rem) !important;
+  }
+  .about-main h3{
+    font-size:clamp(2.7rem,12vw,4.8rem) !important;
+    line-height:.96 !important;
+  }
+  .about-main p{
+    font-size:.94rem !important;
+    line-height:1.9 !important;
+  }
+  .philosophy-cards{
+    grid-template-columns:1fr !important;
+    gap:10px !important;
+    margin-top:30px !important;
+  }
+  .glass-card{
+    min-height:0 !important;
+    padding:25px !important;
+    border-radius:18px !important;
+  }
+  .team-section{
+    padding:78px 23px 90px !important;
+  }
+  .team-section::before{
+    margin-bottom:18px;
+  }
+  .team-section > h2{
+    font-size:clamp(3rem,14vw,5.2rem) !important;
+    margin-bottom:38px !important;
+  }
+  .team-grid{
+    grid-template-columns:1fr 1fr !important;
+    gap:28px 13px !important;
+  }
+  .member-image{
+    aspect-ratio:4/5;
+    margin-bottom:14px !important;
+  }
+  .member-name{font-size:1rem !important}
+  .member-role{
+    font-size:.50rem !important;
+    letter-spacing:.13em !important;
+    line-height:1.5 !important;
+  }
+  .footer{
+    padding:58px 23px 22px !important;
+  }
+  .footer-content{
+    grid-template-columns:1fr 1fr !important;
+    gap:32px 20px !important;
+  }
+  .footer-content > .footer-contact{
+    grid-column:1/-1;
+  }
+  .footer-bottom{
+    flex-direction:column !important;
+    gap:10px !important;
+  }
+}
+@media (max-width:420px){
+  .team-grid{gap:24px 11px !important}
+  .member-name{font-size:.93rem !important}
+  .member-role{font-size:.46rem !important}
+  #artivoChatWidget .artivo-chat-toggle{
+    width:58px !important;
+    height:58px !important;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .about-statement,
+  #artivoChatWidget .artivo-chat-toggle::before{
+    animation:none !important;
+  }
+}
+
+
+
+    /* Mobile hero spacing fix: remove the oversized empty area above the headline.
+       Keep the existing full-screen hero treatment and all content/animations. */
+    @media (max-width: 768px) {
+      .about-hero {
+        min-height: 100svh !important;
+        min-height: 100vh !important;
+        box-sizing: border-box !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        padding: 112px 23px 62px !important;
+      }
+      .about-statement {
+        margin-top: 0 !important;
+      }
+    }
+    @media (max-width: 420px) {
+      .about-hero {
+        padding-top: 104px !important;
+        padding-bottom: 46px !important;
+      }
+    }
+
+  </style>
+
+<style id="artivo-final-header-layout-sync">
+/* =========================================================
+   ARTIVO FINAL HEADER + SPACING SYNC
+   Matches the approved homepage header exactly.
+   Keeps page data, paths, functionality and chat intact.
+   ========================================================= */
+:root{
+  --page-x:clamp(22px,8vw,132px);
+  --header-line:rgba(255,255,255,.16);
+  --header-olive:#c9d2a4;
+  --header-ink:#191b17;
+  --header-white:#faf9f4;
+}
+
+html{scroll-padding-top:88px;}
+
+/* ---------- Exact homepage header geometry ---------- */
+.site-header.header{
+  position:absolute !important;
+  top:0 !important;
+  left:0 !important;
+  right:auto !important;
+  width:100% !important;
+  z-index:30 !important;
+  padding:25px clamp(22px,5vw,82px) !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:0 !important;
+  color:var(--header-white) !important;
+  border-bottom:1px solid var(--header-line) !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+
+.site-header.header.scrolled{
+  background:rgba(25,27,23,.78) !important;
+  border-bottom-color:rgba(201,210,164,.20) !important;
+  box-shadow:0 14px 40px rgba(25,27,23,.16) !important;
+  backdrop-filter:blur(18px) saturate(125%) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(125%) !important;
+}
+
+.site-header.header .brand{
+  display:inline-flex !important;
+  align-items:baseline !important;
+  gap:0 !important;
+  flex:0 0 auto !important;
+  font:700 1.45rem/1 var(--display, "Manrope", "DM Sans", sans-serif) !important;
+  letter-spacing:-.07em !important;
+  color:var(--header-white) !important;
+  overflow:hidden !important;
+  text-decoration:none !important;
+  position:relative !important;
+  z-index:32 !important;
+}
+
+.site-header.header .logo-main{
+  color:var(--header-white) !important;
+  font-size:inherit !important;
+  font-weight:700 !important;
+}
+.site-header.header .logo-short{
+  color:var(--header-olive) !important;
+  font-size:1.45rem !important;
+  margin-left:7px !important;
+  max-width:40px !important;
+  opacity:1 !important;
+  overflow:hidden !important;
+  white-space:nowrap !important;
+  transition:max-width .5s cubic-bezier(.16,1,.3,1),opacity .5s cubic-bezier(.16,1,.3,1) !important;
+}
+.site-header.header .logo-full{
+  color:var(--header-white) !important;
+  font-size:1.45rem !important;
+  margin-left:7px !important;
+  max-width:0 !important;
+  opacity:0 !important;
+  overflow:hidden !important;
+  white-space:nowrap !important;
+  transition:max-width .5s cubic-bezier(.16,1,.3,1),opacity .5s cubic-bezier(.16,1,.3,1) !important;
+}
+.site-header.header .brand:hover .logo-short,
+.site-header.header .brand:focus-visible .logo-short{max-width:0 !important;opacity:0 !important}
+.site-header.header .brand:hover .logo-full,
+.site-header.header .brand:focus-visible .logo-full{max-width:210px !important;opacity:1 !important}
+
+.site-header.header .nav{
+  display:flex !important;
+  align-items:center !important;
+  gap:clamp(20px,3vw,52px) !important;
+  position:static !important;
+  width:auto !important;
+  height:auto !important;
+  padding:0 !important;
+  margin:0 !important;
+  background:transparent !important;
+  border:0 !important;
+  flex-direction:row !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  pointer-events:auto !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+
+.site-header.header .nav a{
+  font-family:"DM Sans","Inter",sans-serif !important;
+  font-size:.68rem !important;
+  line-height:1 !important;
+  font-weight:400 !important;
+  text-transform:uppercase !important;
+  letter-spacing:.17em !important;
+  color:rgba(250,249,244,.74) !important;
+  text-decoration:none !important;
+  white-space:nowrap !important;
+  position:relative !important;
+  transition:color .25s ease !important;
+}
+.site-header.header .nav a:hover,
+.site-header.header .nav a:focus-visible{color:var(--header-olive) !important}
+.site-header.header .nav .nav-cta{
+  border:1px solid rgba(201,210,164,.75) !important;
+  padding:13px 19px !important;
+  color:var(--header-white) !important;
+  background:transparent !important;
+  border-radius:0 !important;
+  transition:background .25s ease,color .25s ease,transform .25s ease !important;
+}
+.site-header.header .nav .nav-cta:hover,
+.site-header.header .nav .nav-cta:focus-visible{
+  background:var(--header-olive) !important;
+  color:var(--header-ink) !important;
+  border-color:var(--header-olive) !important;
+  transform:translateY(-2px) !important;
+}
+.site-header.header .nav-link::after{display:none !important}
+
+.site-header.header .menu-button,
+.site-header.header .menu-toggle{
+  display:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  width:28px !important;
+  height:24px !important;
+  border:0 !important;
+  background:transparent !important;
+  color:var(--header-white) !important;
+  position:relative !important;
+  z-index:32 !important;
+  cursor:pointer !important;
+}
+.site-header.header .menu-button span,
+.site-header.header .menu-toggle span{
+  display:block !important;
+  width:28px !important;
+  height:1px !important;
+  margin:0 0 6px !important;
+  background:currentColor !important;
+}
+.site-header.header .menu-button span:last-child,
+.site-header.header .menu-toggle span:last-child{margin-bottom:0 !important}
+
+/* ---------- Shared editorial alignment ---------- */
+.about-content,
+.team-section,
+.contact-container,
+.project-info-section,
+.project-gallery{
+  padding-left:var(--page-x) !important;
+  padding-right:var(--page-x) !important;
+}
+.about-hero,
+.contact-container,
+.project-hero,
+.project-info-section,
+.project-gallery,
+.team-section{box-sizing:border-box !important}
+
+/* ---------- Mobile: same header dimensions as homepage ---------- */
+@media (max-width:700px){
+  html{scroll-padding-top:72px !important}
+  .site-header.header{
+    position:absolute !important;
+    padding:18px 20px !important;
+  }
+  .site-header.header .brand{font-size:1.34rem !important}
+  .site-header.header .logo-short,
+  .site-header.header .logo-full{font-size:1.34rem !important}
+  .site-header.header .nav{
+    display:none !important;
+    position:absolute !important;
+    top:100% !important;
+    left:0 !important;
+    width:100% !important;
+    height:auto !important;
+    padding:25px 22px 30px !important;
+    background:rgba(25,29,22,.985) !important;
+    border-bottom:1px solid rgba(233,230,220,.18) !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    gap:24px !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    pointer-events:auto !important;
+    backdrop-filter:blur(18px) !important;
+    -webkit-backdrop-filter:blur(18px) !important;
+    box-sizing:border-box !important;
+  }
+  .site-header.header .nav.is-open,
+  .site-header.header .nav.active{
+    display:flex !important;
+  }
+  .site-header.header .nav a{
+    font-size:.72rem !important;
+    letter-spacing:.16em !important;
+  }
+  .site-header.header .nav .nav-cta{
+    margin-top:3px !important;
+    padding:13px 19px !important;
+  }
+  .site-header.header .menu-button,
+  .site-header.header .menu-toggle{display:block !important}
+
+  /* Remove excessive vertical gaps on all inner pages */
+  .about-hero{
+    min-height:0 !important;
+    height:auto !important;
+    padding:118px 22px 58px !important;
+    align-items:flex-start !important;
+    justify-content:flex-start !important;
+  }
+  .about-statement{
+    margin:0 !important;
+    max-width:100% !important;
+  }
+  .about-content{
+    padding-top:58px !important;
+    padding-bottom:64px !important;
+    gap:30px !important;
+  }
+  .about-sidebar{top:auto !important;margin-bottom:0 !important}
+  .team-section{
+    padding-top:64px !important;
+    padding-bottom:68px !important;
+  }
+
+  .contact-container{
+    padding-top:112px !important;
+    padding-bottom:58px !important;
+    gap:34px !important;
+  }
+  .contact-info{min-width:0 !important}
+  .contact-title{margin-bottom:18px !important}
+  .contact-text{margin-bottom:20px !important}
+  .contact-details{margin-bottom:20px !important}
+  .map-section{margin-top:0 !important}
+
+  .project-hero{
+    height:min(78svh,720px) !important;
+    min-height:520px !important;
+  }
+  .project-info-section{
+    padding-top:58px !important;
+    padding-bottom:62px !important;
+    gap:34px !important;
+  }
+  .project-gallery{
+    padding-top:0 !important;
+    padding-bottom:62px !important;
+  }
+
+  .footer{
+    padding-top:58px !important;
+    padding-bottom:22px !important;
+  }
+}
+
+@media (min-width:701px){
+  .about-hero{padding-left:var(--page-x) !important;padding-right:var(--page-x) !important}
+  .about-content{padding-top:clamp(72px,8vw,120px) !important;padding-bottom:clamp(78px,9vw,130px) !important}
+  .team-section{padding-top:clamp(76px,8vw,128px) !important;padding-bottom:clamp(78px,8vw,125px) !important}
+  .contact-container{padding-top:154px !important;padding-bottom:82px !important}
+  .project-info-section{padding-top:clamp(82px,9vw,140px) !important;padding-bottom:clamp(82px,9vw,140px) !important}
+  .project-gallery{padding-bottom:clamp(80px,8vw,130px) !important}
+}
+
+/* Keep about's section numbering sequential: Hero 01, content 02, team 03. */
+.team-section::before{content:"01 / The people behind the work" !important}
+
+/* Project detail back link is kept, but never alters the homepage-matched header geometry. */
+.project-back-link{
+  position:absolute !important;
+  top:94px !important;
+  left:var(--page-x) !important;
+  z-index:8 !important;
+  margin:0 !important;
+  color:rgba(250,249,244,.72) !important;
+  font-size:.68rem !important;
+  letter-spacing:.14em !important;
+  text-transform:uppercase !important;
+  text-decoration:none !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:9px !important;
+  padding-bottom:7px !important;
+  border-bottom:1px solid rgba(250,249,244,.28) !important;
+}
+.project-back-link:hover{color:var(--header-olive) !important;border-bottom-color:var(--header-olive) !important}
+
+@media (max-width:700px){
+  .project-back-link{top:88px !important;left:22px !important;font-size:.54rem !important;letter-spacing:.11em !important}
+}
+
+/* Make all chat surfaces use the same quiet approved olive language. */
+#artivoChatWidget{z-index:1000002 !important}
+#artivoChatWidget .artivo-chat-toggle{
+  background:linear-gradient(145deg,#dbe2c3 0%,#a8b58a 100%) !important;
+  color:#283123 !important;
+  border:1px solid rgba(47,58,37,.28) !important;
+  box-shadow:0 12px 30px rgba(34,39,30,.22),0 0 0 8px rgba(207,215,183,.10) !important;
+}
+#artivoChatWidget .artivo-chat-toggle svg{color:#283123 !important}
+
+@media (prefers-reduced-motion:reduce){
+  .site-header.header *, .project-back-link{transition:none !important}
+}
+</style>
+
+</head>
+<body>
+  <!-- مؤشر الفأرة المخصص -->
+  <div class="custom-cursor" id="customCursor"></div>
+
+  <canvas id="bgCanvas"></canvas>
+  <div class="ambient-overlay"></div>
+
+  <div class="content-wrapper">
+    <!-- Header -->
+    <header class="site-header header" id="header">
+  <a aria-label="Artivo Architecture home" class="brand logo" href="index.html">
+    <span class="logo-main">Artivo</span>
+    <span class="logo-short">A.</span>
+    <span class="logo-full">Architecture</span>
+  </a>
+
+  <nav aria-label="Main navigation" class="nav nav-links" id="navLinks">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="projects.html" class="nav-link">Projects</a>
+    <a href="services.html" class="nav-link active">Services</a>
+    <a href="about.html" class="nav-link">About</a>
+    <a href="contact.html" class="nav-link">Contact</a>
+    <a class="nav-cta lets-talk-btn" href="https://wa.me/905424318166" rel="noopener" target="_blank">Let's Talk ↗</a>
+  </nav>
+
+  <button class="menu-button menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-label="Open navigation">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+    <!-- About Hero -->
+    <section class="about-hero">
+      <h1 class="about-statement">From 2D drawings to <span>fully developed 3D spaces.</span></h1>
+    </section>
+
+    <!-- Content -->
+    <section class="about-content" id="services">
+      <aside class="about-sidebar">
+        <span class="about-label">Our Services</span>
+        <div class="stat-item"><div class="stat-number">01</div><div class="stat-label">2D Drawing Interpretation</div></div>
+        <div class="stat-item"><div class="stat-number">02</div><div class="stat-label">3D Design Development</div></div>
+        <div class="stat-item"><div class="stat-number">03</div><div class="stat-label">3D Modeling</div></div>
+        <div class="stat-item"><div class="stat-number">04</div><div class="stat-label">Final Visualization</div></div>
+      </aside>
+
+      <main class="about-main">
+        <h3>A complete production workflow for architecture and interior design studios.</h3>
+        <p>Artivo works from your dimensioned 2D plans, elevations and project references. We develop the design in 3D, build the model and create the final architectural visuals — taking care of the full 3D production process rather than simply rendering a model supplied by the client.</p>
+        <p>Every project starts with a meeting to understand its specific requirements, design direction and expected deliverables. We then arrange progress meetings to present the work step by step, review feedback and keep your team involved throughout production.</p>
+
+        <div class="philosophy-cards">
+          <div class="glass-card">
+            <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+            <h4 class="card-title">2D Drawing Interpretation</h4>
+            <p class="card-text">We begin with your dimensioned plans, elevations, references and project brief to understand the space and its requirements.</p>
+          </div>
+          <div class="glass-card">
+            <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></div>
+            <h4 class="card-title">3D Design & Modeling</h4>
+            <p class="card-text">We develop the design in three dimensions and create the project model as part of the production workflow.</p>
+          </div>
+          <div class="glass-card">
+            <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
+            <h4 class="card-title">Photorealistic Rendering</h4>
+            <p class="card-text">We produce the final visualizations to communicate the design, materials, lighting and atmosphere of the space.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:3.5rem;">A clear, collaborative process.</h3>
+        <div class="philosophy-cards">
+          <div class="glass-card">
+            <div class="card-icon"><span>01</span></div>
+            <h4 class="card-title">Project Briefing</h4>
+            <p class="card-text">We meet to understand the project, requirements, references and the scope of work.</p>
+          </div>
+          <div class="glass-card">
+            <div class="card-icon"><span>02</span></div>
+            <h4 class="card-title">Step-by-Step Reviews</h4>
+            <p class="card-text">We share progress at agreed stages and review the work together before moving forward.</p>
+          </div>
+          <div class="glass-card">
+            <div class="card-icon"><span>03</span></div>
+            <h4 class="card-title">Final Delivery</h4>
+            <p class="card-text">We refine the visuals and deliver the agreed final render and presentation material.</p>
+          </div>
+        </div>
+        <p style="margin-top:2rem;">The scope and deliverables are defined individually for each project, based on your studio's needs.</p>
+        <a class="lets-talk-btn" href="https://wa.me/905424318166" target="_blank" rel="noopener">Discuss a Project ↗</a>
+      </main>
+    </section>
+
+    
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <a href="index.html" class="logo" style="font-size:1.5rem;"><span class="logo-main">Artivo</span><span class="logo-full" style="color:var(--muted);">Architecture</span></a>
+          <p>Creating spaces that inspire, transform, and endure. Architecture for those who see beyond walls.</p>
+        </div>
+        <div>
+          <h4 class="footer-title">Navigation</h4>
+          <ul class="footer-links"><li><a href="index.html">Home</a></li><li><a href="projects.html">Projects</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
+        </div>
+        <div>
+          <h4 class="footer-title">Services</h4>
+          <ul class="footer-links"><li><a href="#">Architecture</a></li><li><a href="#">Interior Design</a></li><li><a href="#">Renovation</a></li><li><a href="#">Consulting</a></li></ul>
+        </div>
+        <div class="footer-contact">
+          <h4 class="footer-title">Contact</h4>
+          <ul class="footer-links">
+            <li><a href="https://wa.me/905424318166">+90 542 431 81 66</a></li>
+            <li><a href="mailto:info@artivo.tr">info@artivo.tr</a></li>
+            <li>Istanbul, Beylikduzu</li>
+          </ul>
+          <div class="social-links">
+            <a href="https://www.facebook.com/artivo.pro" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+            <a href="https://www.instagram.com/artivo.design/" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg></a>
+            <a href="https://www.behance.net/artivotr" aria-label="Behance"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M1 12h6.5a3.5 3.5 0 0 0 0-7H1v14h7a4 4 0 0 0 0-8"/><path d="M15 7h6M15 19h2.5a4.5 4.5 0 1 0 0-9H15v9z"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-copyright">2026 Artivo Architecture. All rights reserved.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ==================== Custom Cursor ====================
+    const cursor = document.getElementById('customCursor');
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+    document.querySelectorAll('a, button, .project-item, .lets-talk-btn, .glass-card, .team-member').forEach(el => {
+      if (el) {
+        el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+      }
+    });
+
+    // دعم العناصر الديناميكية، بما فيها Artivo Chat Widget
+    document.addEventListener('mouseover', (e) => {
+      if (e.target.closest('.artivo-chat-toggle, .artivo-chat-send')) {
+        cursor.classList.add('hover');
+      }
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest('.artivo-chat-toggle, .artivo-chat-send')) {
+        cursor.classList.remove('hover');
+      }
+    });
+
+    // ==================== Background Canvas ====================
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resizeCanvas(); window.addEventListener("resize", resizeCanvas);
+    const pointer = { x: null, y: null, active: false };
+    let lastInteraction = Date.now();
+    const ripples = [];
+    document.addEventListener("mousemove", e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; lastInteraction = Date.now(); });
+    document.addEventListener("mouseleave", () => pointer.active = false);
+    document.addEventListener("mousedown", e => { createRipple(e.clientX, e.clientY); lastInteraction = Date.now(); });
+    document.addEventListener("touchmove", e => { pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; pointer.active = true; lastInteraction = Date.now(); }, { passive: true });
+    document.addEventListener("touchstart", e => { createRipple(e.touches[0].clientX, e.touches[0].clientY); lastInteraction = Date.now(); });
+    document.addEventListener("touchend", () => pointer.active = false);
+    window.addEventListener("scroll", () => { createRipple(window.innerWidth/2, window.innerHeight/2); lastInteraction = Date.now(); });
+    function createRipple(x, y) { ripples.push({ x, y, r: 0, alpha: 0.5 }); }
+    const particles = []; const COUNT = window.innerWidth < 768 ? 60 : 100; const MAX_DIST = 130; const FORCE_RADIUS = 150;
+    for (let i = 0; i < COUNT; i++) particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3 });
+    function animateCanvas() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      const bgGradient = ctx.createRadialGradient(canvas.width/2,0,0,canvas.width/2,0,canvas.height);
+      bgGradient.addColorStop(0, '#101a3d'); bgGradient.addColorStop(0.46, '#090416'); bgGradient.addColorStop(1, '#02030a');
+      ctx.fillStyle = bgGradient; ctx.fillRect(0,0,canvas.width,canvas.height);
+      const idle = Date.now() - lastInteraction > 3500; const activity = idle ? 0.35 : 1;
+      particles.forEach(p => {
+        if (pointer.active && !idle) {
+          const dx = p.x - pointer.x, dy = p.y - pointer.y, dist = Math.sqrt(dx*dx+dy*dy);
+          if (dist < FORCE_RADIUS && dist > 1) { const force = (FORCE_RADIUS - dist) / FORCE_RADIUS; p.vx += dx/dist * force * 0.38; p.vy += dy/dist * force * 0.38; }
+        }
+        p.x += p.vx * activity; p.y += p.vy * activity; p.vx *= 0.96; p.vy *= 0.96;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1; if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+      });
+      for (let i = 0; i < COUNT; i++) {
+        for (let j = i+1; j < COUNT; j++) {
+          const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y, dist = Math.sqrt(dx*dx+dy*dy);
+          if (dist < MAX_DIST) {
+            let alpha = 1 - dist/MAX_DIST;
+            if (pointer.active && !idle) {
+              const mx = (particles[i].x+particles[j].x)/2 - pointer.x, my = (particles[i].y+particles[j].y)/2 - pointer.y, md = Math.sqrt(mx*mx+my*my);
+              alpha += Math.max(0, 1 - md/200) * 0.6;
+            }
+            ripples.forEach(r => { const rd = Math.abs(Math.sqrt((particles[i].x-r.x)**2+(particles[i].y-r.y)**2)-r.r); if (rd < 18) alpha += 0.35; });
+            ctx.strokeStyle = `rgba(125, 92, 255, ${Math.min(alpha * 0.28, 0.34)})`; ctx.lineWidth = 0.55; ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+          }
+        }
+      }
+      particles.forEach((p, idx) => { const palette = ['rgba(56,189,248,.72)','rgba(167,139,250,.72)','rgba(244,114,182,.62)']; ctx.fillStyle = palette[idx % palette.length]; ctx.beginPath(); ctx.arc(p.x,p.y,1.25,0,Math.PI*2); ctx.fill(); });
+      for (let i = ripples.length-1; i >= 0; i--) { const r = ripples[i]; r.r += 3.5; r.alpha -= 0.015; ctx.strokeStyle = `rgba(56,189,248,${r.alpha * 0.5})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,Math.PI*2); ctx.stroke(); if (r.alpha <= 0) ripples.splice(i,1); }
+      requestAnimationFrame(animateCanvas);
+    }
+    animateCanvas();
+
+    // ==================== Header scroll effect & Mobile Menu Close ====================
+    const header = document.getElementById('header');
+    const toggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    
+    // فتح/إغلاق القائمة عند النقر على الزر
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navLinks.classList.toggle('active');
+    });
+
+    // ===== إصلاح: إغلاق القائمة عند التمرير (Scroll) على الهاتف =====
+    window.addEventListener('scroll', () => {
+      // 1. تأثير الهيدر للكمبيوتر
+      if (window.scrollY > 100) header.classList.add('scrolled');
+      else header.classList.remove('scrolled');
+
+      // 2. إصلاح مشكلة القائمة في الهاتف: إغلاقها إذا تم التمرير
+      if (window.innerWidth <= 768 && navLinks.classList.contains('active')) {
+        navLinks.classList.remove('active');
+      }
+    });
+
+    // ===== إغلاق القائمة عند النقر على أي رابط داخلي =====
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          navLinks.classList.remove('active');
+        }
+      });
+    });
+
+  </script>
+  <script src="assets/js/chat-widget.js"></script>
+</body>
+</html>
