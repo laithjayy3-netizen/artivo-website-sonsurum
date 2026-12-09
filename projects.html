@@ -1764,6 +1764,7 @@ body{
       <nav class="nav-links" id="navLinks">
         <a href="index.html" class="nav-link">Home</a>
         <a href="projects.html" class="nav-link active">Projects</a>
+        <a href="services.html" class="nav-link">Services</a>
         <a href="about.html" class="nav-link">About</a>
         <a href="contact.html" class="nav-link">Contact</a>
         <!-- زر LET'S TALK الجديد -->
@@ -2009,11 +2010,11 @@ body{
 
     // إنشاء مصفوفة المشاريع مع مسار الغلاف الصحيح
     const projectsData = [];
-    for (let i = 0; i < 52; i++) {
+    for (let i = 0; i < 29; i++) {
       const id = i + 1;
       projectsData.push({
         id: id,
-        title: projectNames[i % projectNames.length] + ' ' + (Math.floor(i / projectNames.length) + 1),
+        title: projectNames[i],
         category: categories[i % categories.length],
         img: `assets/images/projects/${id}/cover.jpg` // استخدام cover.jpg كصورة الغلاف
       });
