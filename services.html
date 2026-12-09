@@ -1840,6 +1840,33 @@ html{scroll-padding-top:88px;}
 @media (prefers-reduced-motion:reduce){
   .site-header.header *, .project-back-link{transition:none !important}
 }
+
+    /* Services page: improve contrast only for the closing note and CTA. */
+    .services-final-note {
+      color: #3f453a !important;
+      font-weight: 500 !important;
+    }
+    .services-final-cta,
+    .services-final-cta:visited {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 48px !important;
+      padding: 14px 25px !important;
+      color: #f7f5ee !important;
+      background: #71805e !important;
+      border: 1px solid #71805e !important;
+      box-shadow: 0 8px 22px rgba(34,39,30,.16) !important;
+      font-weight: 700 !important;
+      letter-spacing: .08em !important;
+    }
+    .services-final-cta:hover,
+    .services-final-cta:focus-visible {
+      color: #fff !important;
+      background: #22271e !important;
+      border-color: #22271e !important;
+      box-shadow: 0 12px 28px rgba(34,39,30,.22) !important;
+    }
 </style>
 
 </head>
@@ -1929,8 +1956,8 @@ html{scroll-padding-top:88px;}
             <p class="card-text">We refine the visuals and deliver the agreed final render and presentation material.</p>
           </div>
         </div>
-        <p style="margin-top:2rem;">The scope and deliverables are defined individually for each project, based on your studio's needs.</p>
-        <a class="lets-talk-btn" href="https://wa.me/905424318166" target="_blank" rel="noopener">Discuss a Project ↗</a>
+        <p class="services-final-note" style="margin-top:2rem;">The scope and deliverables are defined individually for each project, based on your studio's needs.</p>
+        <a class="lets-talk-btn services-final-cta" href="https://wa.me/905424318166" target="_blank" rel="noopener">Discuss a Project ↗</a>
       </main>
     </section>
 
