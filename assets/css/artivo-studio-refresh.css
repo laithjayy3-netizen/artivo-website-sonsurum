@@ -1,0 +1,473 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+
+:root{
+  --artivo-paper:#f3f1e9;
+  --artivo-paper-2:#eae8df;
+  --artivo-ink:#20251f;
+  --artivo-ink-soft:#394038;
+  --artivo-muted:#72786d;
+  --artivo-line:rgba(32,37,31,.14);
+  --artivo-accent:#aebb91;
+  --artivo-accent-deep:#71805e;
+  --artivo-dark:#20271f;
+  --artivo-dark-2:#151b16;
+  --artivo-serif:'Playfair Display',Georgia,serif;
+  --artivo-sans:'Manrope','DM Sans',Arial,sans-serif;
+  --artivo-page-x:clamp(22px,6.2vw,104px);
+}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body.artivo-refresh{
+  margin:0!important;
+  background:var(--artivo-paper)!important;
+  color:var(--artivo-ink)!important;
+  font-family:var(--artivo-sans)!important;
+  overflow-x:hidden!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body.artivo-refresh *{box-sizing:border-box}
+body.artivo-refresh ::selection{background:var(--artivo-accent);color:var(--artivo-ink)}
+body.artivo-refresh .content-wrapper{background:var(--artivo-paper)!important;min-height:100vh;position:relative;z-index:1}
+body.artivo-refresh #bgCanvas,
+body.artivo-refresh .ambient-overlay,
+body.artivo-refresh .custom-cursor{display:none!important}
+body.artivo-refresh a{color:inherit}
+body.artivo-refresh a:focus-visible,
+body.artivo-refresh button:focus-visible{outline:2px solid var(--artivo-accent-deep)!important;outline-offset:4px}
+body.artivo-refresh img{max-width:100%}
+body.artivo-refresh .site-header,
+body.artivo-refresh .header{
+  position:fixed!important;inset:0 0 auto!important;z-index:1000!important;
+  width:100%!important;height:82px!important;min-height:82px!important;
+  padding:0 var(--artivo-page-x)!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  background:rgba(243,241,233,.94)!important;
+  color:var(--artivo-ink)!important;
+  border-bottom:1px solid var(--artivo-line)!important;
+  box-shadow:0 6px 28px rgba(25,30,23,.035)!important;
+  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+  transition:background .3s ease,color .3s ease,border-color .3s ease!important;
+}
+body.artivo-refresh .site-header .brand,
+body.artivo-refresh .header .brand,
+body.artivo-refresh .header .logo,
+body.artivo-refresh .site-header .logo{
+  display:flex!important;align-items:baseline!important;gap:10px!important;
+  color:var(--artivo-ink)!important;text-decoration:none!important;
+  font-family:var(--artivo-sans)!important;
+}
+body.artivo-refresh .logo-main{font-family:var(--artivo-sans)!important;font-size:1.72rem!important;font-weight:800!important;letter-spacing:-.095em!important;line-height:1!important;color:inherit!important}
+body.artivo-refresh .logo-short{display:none!important}
+body.artivo-refresh .logo-full{display:inline!important;max-width:none!important;opacity:1!important;color:var(--artivo-muted)!important;font-size:.59rem!important;font-weight:700!important;letter-spacing:.2em!important;text-transform:uppercase!important}
+body.artivo-refresh .nav,
+body.artivo-refresh .nav-links{
+  display:flex!important;align-items:center!important;gap:clamp(18px,2.5vw,38px)!important;
+  position:static!important;background:transparent!important;box-shadow:none!important;
+}
+body.artivo-refresh .nav a,
+body.artivo-refresh .nav-links a,
+body.artivo-refresh .nav-link{
+  color:var(--artivo-ink)!important;text-decoration:none!important;
+  font-family:var(--artivo-sans)!important;font-size:.68rem!important;font-weight:700!important;
+  letter-spacing:.105em!important;text-transform:uppercase!important;
+  opacity:.78!important;transition:opacity .2s ease,color .2s ease!important;
+}
+body.artivo-refresh .nav a:hover,
+body.artivo-refresh .nav-links a:hover,
+body.artivo-refresh .nav-link.active{opacity:1!important;color:var(--artivo-accent-deep)!important}
+body.artivo-refresh .nav .nav-cta,
+body.artivo-refresh .nav-links .nav-cta,
+body.artivo-refresh .nav-links .lets-talk-btn,
+body.artivo-refresh .nav .lets-talk-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:13px 19px!important;border:1px solid var(--artivo-ink)!important;
+  background:var(--artivo-ink)!important;color:var(--artivo-paper)!important;
+  border-radius:2px!important;opacity:1!important;letter-spacing:.1em!important;
+}
+body.artivo-refresh .nav .nav-cta:hover,
+body.artivo-refresh .nav-links .nav-cta:hover,
+body.artivo-refresh .nav-links .lets-talk-btn:hover{background:var(--artivo-accent-deep)!important;border-color:var(--artivo-accent-deep)!important;color:white!important}
+body.artivo-refresh .menu-button,
+body.artivo-refresh .menu-toggle{
+  display:none!important;background:transparent!important;border:0!important;
+  color:var(--artivo-ink)!important;font:inherit!important;cursor:pointer!important;
+}
+body.artivo-refresh .footer,
+body.artivo-refresh footer{
+  background:var(--artivo-dark)!important;color:rgba(245,244,236,.82)!important;
+  padding:70px var(--artivo-page-x) 26px!important;border:0!important;
+}
+body.artivo-refresh .footer-content,
+body.artivo-refresh .footer-top{display:grid!important;grid-template-columns:1.45fr 2fr!important;gap:70px!important;max-width:1440px!important;margin:0 auto 56px!important}
+body.artivo-refresh .footer-columns{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:28px!important}
+body.artivo-refresh .footer-brand p{max-width:350px!important;color:rgba(245,244,236,.62)!important;font-size:.88rem!important;line-height:1.8!important}
+body.artivo-refresh .footer-title{margin:0 0 18px!important;color:var(--artivo-accent)!important;font-size:.64rem!important;letter-spacing:.17em!important;text-transform:uppercase!important}
+body.artivo-refresh .footer-links{list-style:none!important;padding:0!important;margin:0!important;display:grid!important;gap:11px!important}
+body.artivo-refresh .footer-links li,
+body.artivo-refresh .footer-links a{color:rgba(245,244,236,.7)!important;font-size:.78rem!important;line-height:1.65!important;text-decoration:none!important}
+body.artivo-refresh .footer-links a:hover{color:white!important}
+body.artivo-refresh .social-links,
+body.artivo-refresh .social-row{display:flex!important;gap:13px!important;margin-top:20px!important}
+body.artivo-refresh .social-links a,
+body.artivo-refresh .social-row a{color:rgba(245,244,236,.75)!important}
+body.artivo-refresh .footer-bottom{max-width:1440px!important;margin:0 auto!important;padding-top:20px!important;border-top:1px solid rgba(245,244,236,.16)!important;display:flex!important;justify-content:space-between!important;gap:20px!important;color:rgba(245,244,236,.48)!important;font-size:.64rem!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+body.artivo-refresh .footer-brand .brand,
+body.artivo-refresh .footer-brand .logo{color:white!important;text-decoration:none!important}
+body.artivo-refresh .footer-brand .logo-full{color:rgba(245,244,236,.55)!important}
+body.artivo-refresh .footer-brand .brand-dot{color:var(--artivo-accent)!important}
+
+/* Homepage */
+body.artivo-home .site-header{background:rgba(24,31,24,.22)!important;color:#fff!important;border-bottom-color:rgba(255,255,255,.16)!important;box-shadow:none!important}
+body.artivo-home .site-header .brand,
+body.artivo-home .site-header .logo,
+body.artivo-home .site-header .nav a,
+body.artivo-home .site-header .nav-links a{color:#f7f6ef!important}
+body.artivo-home .site-header .logo-full{color:rgba(247,246,239,.66)!important}
+body.artivo-home .site-header.scrolled{background:rgba(243,241,233,.96)!important;color:var(--artivo-ink)!important;border-bottom-color:var(--artivo-line)!important;box-shadow:0 6px 28px rgba(25,30,23,.05)!important}
+body.artivo-home .site-header.scrolled .brand,
+body.artivo-home .site-header.scrolled .logo,
+body.artivo-home .site-header.scrolled .nav a{color:var(--artivo-ink)!important}
+body.artivo-home .site-header.scrolled .logo-full{color:var(--artivo-muted)!important}
+body.artivo-home .site-header .nav .nav-cta{background:var(--artivo-paper)!important;color:var(--artivo-ink)!important;border-color:var(--artivo-paper)!important}
+body.artivo-home .site-header.scrolled .nav .nav-cta{background:var(--artivo-ink)!important;color:var(--artivo-paper)!important;border-color:var(--artivo-ink)!important}
+body.artivo-home .hero{position:relative!important;min-height:100svh!important;height:auto!important;display:flex!important;align-items:center!important;overflow:hidden!important;background:#1c241d!important}
+body.artivo-home .hero-media,
+body.artivo-home .hero-media video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+body.artivo-home .hero-media:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,18,13,.82) 0%,rgba(12,18,13,.48) 54%,rgba(12,18,13,.2) 100%),linear-gradient(0deg,rgba(12,18,13,.38),transparent 46%)!important}
+body.artivo-home .hero-grain{opacity:.12!important}
+body.artivo-home .hero-inner{position:relative!important;z-index:2!important;width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:175px var(--artivo-page-x) 92px!important}
+body.artivo-home .hero .eyebrow{color:#d2dcb9!important;font-size:.68rem!important;font-weight:700!important;letter-spacing:.19em!important;text-transform:uppercase!important}
+body.artivo-home .hero h1{max-width:1000px!important;margin:27px 0 20px!important;color:#fbfaf4!important;font-family:var(--artivo-sans)!important;font-size:clamp(3.5rem,8.2vw,8.2rem)!important;font-weight:600!important;letter-spacing:-.085em!important;line-height:.94!important}
+body.artivo-home .hero h1 .serif{font-family:var(--artivo-serif)!important;font-weight:500!important;font-style:italic!important;letter-spacing:-.055em!important;color:#d2dcb9!important}
+body.artivo-home .hero-typewriter{max-width:600px!important;color:rgba(251,250,244,.82)!important;font-size:clamp(.95rem,1.4vw,1.15rem)!important;line-height:1.7!important;letter-spacing:.01em!important}
+body.artivo-home .hero-actions{display:flex!important;align-items:center!important;gap:28px!important;flex-wrap:wrap!important;margin-top:36px!important}
+body.artivo-home .button-solid,
+body.artivo-home .hero .button-solid{display:inline-flex!important;align-items:center!important;gap:28px!important;padding:16px 20px!important;background:var(--artivo-accent)!important;color:var(--artivo-ink)!important;border:1px solid var(--artivo-accent)!important;text-decoration:none!important;font-size:.68rem!important;font-weight:800!important;letter-spacing:.11em!important;text-transform:uppercase!important;transition:transform .25s ease,background .25s ease!important}
+body.artivo-home .button-solid:hover{transform:translateY(-3px)!important;background:#c4d0a9!important}
+body.artivo-home .hero .text-link{color:rgba(251,250,244,.82)!important;font-size:.68rem!important;letter-spacing:.1em!important;text-transform:uppercase!important;text-decoration:none!important}
+body.artivo-home .hero-meta{position:absolute!important;right:var(--artivo-page-x)!important;bottom:42px!important;color:rgba(251,250,244,.66)!important;font-size:.62rem!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+body.artivo-home .intro-band{display:grid!important;grid-template-columns:.75fr 2fr!important;gap:40px!important;padding:clamp(80px,10vw,150px) var(--artivo-page-x)!important;background:var(--artivo-paper)!important}
+body.artivo-home .section-index,
+body.artivo-home .kicker{color:var(--artivo-accent-deep)!important;font-size:.64rem!important;font-weight:800!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+body.artivo-home .intro-main h2{max-width:950px!important;margin:0!important;color:var(--artivo-ink)!important;font-size:clamp(2.25rem,5vw,5.3rem)!important;font-weight:500!important;letter-spacing:-.075em!important;line-height:1.08!important}
+body.artivo-home .intro-main h2 em{font-family:var(--artivo-serif)!important;color:var(--artivo-accent-deep)!important;font-weight:500!important}
+body.artivo-home .studio-strip{padding:52px var(--artivo-page-x)!important;background:var(--artivo-dark)!important;color:var(--artivo-paper)!important}
+body.artivo-home .studio-strip-inner{max-width:1440px!important;margin:0 auto!important;display:grid!important;grid-template-columns:1.1fr 2fr!important;gap:50px!important;align-items:center!important}
+body.artivo-home .studio-strip h2{margin:0!important;font-size:clamp(1.5rem,2.6vw,2.5rem)!important;font-weight:500!important;letter-spacing:-.055em!important;line-height:1.15!important}
+body.artivo-home .studio-strip p{max-width:650px!important;margin:12px 0 0!important;color:rgba(243,241,233,.67)!important;font-size:.9rem!important;line-height:1.85!important}
+body.artivo-home .studio-capabilities{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin-top:20px!important}
+body.artivo-home .studio-capabilities span{border:1px solid rgba(243,241,233,.22)!important;padding:9px 12px!important;color:rgba(243,241,233,.82)!important;font-size:.62rem!important;letter-spacing:.1em!important;text-transform:uppercase!important}
+body.artivo-home .projects-section{padding:clamp(78px,9vw,130px) var(--artivo-page-x)!important;background:var(--artivo-paper)!important}
+body.artivo-home .section-top{max-width:1440px!important;margin:0 auto 34px!important;display:flex!important;justify-content:space-between!important;align-items:end!important;gap:25px!important}
+body.artivo-home .section-top h2{margin:12px 0 0!important;font-size:clamp(2.5rem,5vw,5rem)!important;font-weight:500!important;letter-spacing:-.075em!important;color:var(--artivo-ink)!important}
+body.artivo-home .section-top h2 em{font-family:var(--artivo-serif)!important;color:var(--artivo-accent-deep)!important;font-weight:500!important}
+body.artivo-home .dark-link{color:var(--artivo-ink)!important;font-size:.67rem!important;font-weight:800!important;letter-spacing:.1em!important;text-transform:uppercase!important;text-decoration:none!important;border-bottom:1px solid var(--artivo-line)!important;padding-bottom:8px!important}
+body.artivo-home .project-grid{max-width:1440px!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+body.artivo-home .project-card{position:relative!important;display:block!important;min-width:0!important;aspect-ratio: .78!important;overflow:hidden!important;background:#d7d5cc!important;text-decoration:none!important}
+body.artivo-home .project-card img{width:100%!important;height:100%!important;object-fit:cover!important;transition:transform .8s cubic-bezier(.2,.7,.2,1)!important}
+body.artivo-home .project-card:hover img{transform:scale(1.045)!important}
+body.artivo-home .project-card:after{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(0deg,rgba(13,18,13,.82),transparent)!important}
+body.artivo-home .project-count{position:absolute!important;z-index:2!important;top:17px!important;left:17px!important;color:white!important;font-size:.61rem!important;letter-spacing:.12em!important}
+body.artivo-home .project-info{position:absolute!important;z-index:2!important;left:20px!important;right:20px!important;bottom:20px!important;color:white!important}
+body.artivo-home .project-category{font-size:.59rem!important;letter-spacing:.15em!important;text-transform:uppercase!important;color:rgba(255,255,255,.7)!important}
+body.artivo-home .project-name{margin:7px 0!important;font-size:1rem!important;font-weight:600!important;letter-spacing:-.025em!important}
+body.artivo-home .project-enter{font-size:.62rem!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:var(--artivo-accent)!important}
+body.artivo-home .project-footnote{max-width:1440px!important;margin:18px auto 0!important;display:flex!important;justify-content:space-between!important;color:var(--artivo-muted)!important;font-size:.62rem!important;letter-spacing:.12em!important;text-transform:uppercase!important}
+body.artivo-home .philosophy-section{display:grid!important;grid-template-columns:1fr 1fr!important;gap:clamp(38px,8vw,120px)!important;align-items:center!important;padding:clamp(75px,9vw,135px) var(--artivo-page-x)!important;background:var(--artivo-paper-2)!important}
+body.artivo-home .philosophy-copy .eyebrow{color:var(--artivo-accent-deep)!important;font-size:.64rem!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+body.artivo-home .philosophy-copy h2{max-width:590px!important;margin:20px 0!important;font-size:clamp(2.5rem,4.6vw,4.8rem)!important;font-weight:500!important;letter-spacing:-.08em!important;line-height:1.04!important}
+body.artivo-home .philosophy-copy h2 em{font-family:var(--artivo-serif)!important;color:var(--artivo-accent-deep)!important;font-weight:500!important}
+body.artivo-home .philosophy-copy p{max-width:540px!important;color:var(--artivo-muted)!important;font-size:.94rem!important;line-height:1.9!important}
+body.artivo-home .philosophy-visual{position:relative!important;min-height:440px!important;overflow:hidden!important;background:#c6c6b9!important}
+body.artivo-home .philosophy-visual video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+body.artivo-home .philosophy-note{position:absolute!important;bottom:18px!important;left:20px!important;right:20px!important;display:flex!important;justify-content:space-between!important;color:white!important;font-size:.6rem!important;letter-spacing:.12em!important;text-transform:uppercase!important}
+body.artivo-home .stats-section{padding:70px var(--artivo-page-x) 82px!important;background:var(--artivo-dark)!important;color:var(--artivo-paper)!important}
+body.artivo-home .stats-heading{max-width:1440px!important;margin:0 auto 42px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:20px!important}
+body.artivo-home .stats-heading h2{margin:0!important;font-size:clamp(1.45rem,2.7vw,2.4rem)!important;font-weight:500!important;letter-spacing:-.05em!important}
+body.artivo-home .stats-heading span{color:var(--artivo-accent)!important;font-size:.62rem!important;letter-spacing:.15em!important;text-transform:uppercase!important}
+body.artivo-home .stats-grid{max-width:1440px!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:24px!important}
+body.artivo-home .stat-item{border-top:1px solid rgba(243,241,233,.2)!important;padding-top:20px!important}
+body.artivo-home .stat-number{color:var(--artivo-accent)!important;font-size:clamp(2.5rem,5vw,4.7rem)!important;font-weight:500!important;letter-spacing:-.08em!important}
+body.artivo-home .stat-label{margin-top:7px!important;color:rgba(243,241,233,.65)!important;font-size:.66rem!important;letter-spacing:.12em!important;text-transform:uppercase!important}
+body.artivo-home .cta-section{padding:clamp(80px,10vw,150px) var(--artivo-page-x)!important;background:var(--artivo-paper)!important}
+body.artivo-home .cta-top{display:flex!important;justify-content:space-between!important;gap:20px!important;color:var(--artivo-accent-deep)!important}
+body.artivo-home .cta-section h2{margin:45px 0!important;font-size:clamp(3rem,8vw,8rem)!important;line-height:.98!important;letter-spacing:-.09em!important;font-weight:500!important}
+body.artivo-home .cta-section h2 em{font-family:var(--artivo-serif)!important;color:var(--artivo-accent-deep)!important;font-weight:500!important}
+body.artivo-home .cta-bottom{display:flex!important;justify-content:space-between!important;align-items:end!important;gap:30px!important}
+body.artivo-home .cta-bottom p{max-width:440px!important;color:var(--artivo-muted)!important;font-size:.92rem!important;line-height:1.8!important}
+body.artivo-home .cta-bottom .button-solid{background:var(--artivo-ink)!important;color:var(--artivo-paper)!important;border-color:var(--artivo-ink)!important}
+
+/* Projects index */
+body.artivo-projects .page-header{padding:155px var(--artivo-page-x) 54px!important;background:var(--artivo-paper)!important;text-align:left!important;min-height:0!important;height:auto!important}
+body.artivo-projects .page-header:before{content:"ARTIVO / SELECTED WORK";display:block;margin-bottom:17px;color:var(--artivo-accent-deep);font-size:.63rem;font-weight:800;letter-spacing:.18em}
+body.artivo-projects .page-title{margin:0!important;color:var(--artivo-ink)!important;font-size:clamp(3rem,7vw,6.8rem)!important;font-weight:600!important;letter-spacing:-.09em!important;line-height:.98!important}
+body.artivo-projects .page-title span{font-family:var(--artivo-serif)!important;font-weight:500!important;font-style:italic!important;color:var(--artivo-accent-deep)!important}
+body.artivo-projects .page-subtitle{max-width:680px!important;margin:22px 0 0!important;color:var(--artivo-muted)!important;font-size:.96rem!important;line-height:1.8!important}
+body.artivo-projects .snap-grid-container{height:auto!important;min-height:0!important;overflow:visible!important;padding:0 var(--artivo-page-x) 100px!important;background:var(--artivo-paper)!important}
+body.artivo-projects .snap-grid-wrapper{height:auto!important;min-height:0!important;overflow:visible!important;display:block!important;scroll-snap-type:none!important}
+body.artivo-projects .snap-section{height:auto!important;min-height:0!important;padding:0 0 38px!important;display:block!important;scroll-snap-align:none!important;overflow:visible!important}
+body.artivo-projects .row-label{margin:0 0 15px!important;color:var(--artivo-muted)!important;font-size:.59rem!important;letter-spacing:.15em!important;text-transform:uppercase!important;opacity:.8!important}
+body.artivo-projects .project-row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;min-height:0!important;height:auto!important;filter:none!important;opacity:1!important;transform:none!important;transition:none!important}
+body.artivo-projects .project-row.blurred,
+body.artivo-projects .project-row.focused{filter:none!important;opacity:1!important;transform:none!important}
+body.artivo-projects .project-item{position:relative!important;display:block!important;min-width:0!important;aspect-ratio:.79!important;overflow:hidden!important;background:#d8d7ce!important;border:0!important;border-radius:2px!important;text-decoration:none!important;box-shadow:none!important}
+body.artivo-projects .project-item img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;transition:transform .7s cubic-bezier(.2,.7,.2,1)!important}
+body.artivo-projects .project-item:hover img{transform:scale(1.045)!important}
+body.artivo-projects .project-item .project-overlay{position:absolute!important;inset:20% 0 0!important;background:linear-gradient(0deg,rgba(14,20,14,.84),transparent)!important;opacity:1!important}
+body.artivo-projects .project-static-title{position:absolute!important;z-index:2!important;left:17px!important;right:17px!important;bottom:18px!important;color:#fff!important;font-size:.9rem!important;font-weight:600!important;letter-spacing:-.02em!important;opacity:1!important}
+body.artivo-projects .project-content{position:absolute!important;inset:auto 17px 16px!important;z-index:3!important;color:white!important;opacity:0!important;transform:translateY(8px)!important;transition:opacity .25s ease,transform .25s ease!important}
+body.artivo-projects .project-item:hover .project-content{opacity:1!important;transform:translateY(0)!important}
+body.artivo-projects .project-content .project-category{color:rgba(255,255,255,.72)!important;font-size:.57rem!important;letter-spacing:.14em!important;text-transform:uppercase!important}
+body.artivo-projects .project-content .project-name{margin:6px 0!important;color:#fff!important;font-size:.95rem!important;font-weight:600!important}
+body.artivo-projects .project-content .project-view{display:flex!important;align-items:center!important;gap:8px!important;color:var(--artivo-accent)!important;font-size:.59rem!important;letter-spacing:.1em!important;text-transform:uppercase!important}
+body.artivo-projects .project-content .project-view svg{width:14px!important;height:14px!important}
+body.artivo-projects .row-indicator,
+body.artivo-projects .scroll-hint{display:none!important}
+
+/* About */
+body.artivo-about .about-hero{position:relative!important;min-height:65svh!important;padding:190px var(--artivo-page-x) 90px!important;display:flex!important;align-items:flex-end!important;background:linear-gradient(90deg,rgba(17,24,18,.82),rgba(17,24,18,.28)),url('../images/home/project3.jpg') center 45%/cover!important;color:white!important}
+body.artivo-about .about-hero:before{content:"ARTIVO / THE STUDIO";position:absolute;top:132px;left:var(--artivo-page-x);color:#d2dcb9;font-size:.62rem;font-weight:800;letter-spacing:.18em}
+body.artivo-about .about-statement{max-width:1120px!important;margin:0!important;color:#fbfaf4!important;font-size:clamp(3rem,7.5vw,7.2rem)!important;font-weight:600!important;letter-spacing:-.09em!important;line-height:.98!important}
+body.artivo-about .about-statement span{font-family:var(--artivo-serif)!important;font-style:italic!important;font-weight:500!important;color:#d2dcb9!important}
+body.artivo-about .about-main{max-width:1440px!important;margin:0 auto!important;padding:clamp(70px,9vw,130px) var(--artivo-page-x)!important;background:var(--artivo-paper)!important}
+body.artivo-about .about-main h3{max-width:750px!important;margin:0 0 25px!important;font-size:clamp(2rem,4.4vw,4.2rem)!important;font-weight:500!important;letter-spacing:-.07em!important;line-height:1.06!important;color:var(--artivo-ink)!important}
+body.artivo-about .about-main>p{max-width:800px!important;color:var(--artivo-muted)!important;font-size:.98rem!important;line-height:1.9!important}
+body.artivo-about .philosophy-cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin-top:55px!important}
+body.artivo-about .glass-card{padding:28px!important;background:var(--artivo-paper-2)!important;border:1px solid var(--artivo-line)!important;border-radius:2px!important;box-shadow:none!important;backdrop-filter:none!important}
+body.artivo-about .glass-card .card-icon{color:var(--artivo-accent-deep)!important}
+body.artivo-about .glass-card .card-title{margin:18px 0 8px!important;color:var(--artivo-ink)!important;font-size:1rem!important;font-weight:700!important}
+body.artivo-about .glass-card .card-text{margin:0!important;color:var(--artivo-muted)!important;font-size:.82rem!important;line-height:1.8!important}
+body.artivo-about .team-section{padding:clamp(70px,9vw,125px) var(--artivo-page-x)!important;background:var(--artivo-dark)!important;color:var(--artivo-paper)!important}
+body.artivo-about .team-section h2{margin:0 0 38px!important;color:var(--artivo-paper)!important;font-size:clamp(2.2rem,4.5vw,4.3rem)!important;font-weight:500!important;letter-spacing:-.07em!important}
+body.artivo-about .team-section h2 span{color:var(--artivo-accent)!important}
+body.artivo-about .team-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px!important}
+body.artivo-about .team-member{min-width:0!important}
+body.artivo-about .member-image{aspect-ratio:.82!important;overflow:hidden!important;background:#333b31!important;border-radius:2px!important}
+body.artivo-about .member-image img{width:100%!important;height:100%!important;object-fit:cover!important;filter:saturate(.78)!important;transition:transform .6s ease!important}
+body.artivo-about .team-member:hover .member-image img{transform:scale(1.04)!important}
+body.artivo-about .member-name{margin:17px 0 5px!important;color:white!important;font-size:.94rem!important;font-weight:700!important}
+body.artivo-about .member-role{color:rgba(243,241,233,.58)!important;font-size:.68rem!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+
+/* Contact */
+body.artivo-contact .contact-container{max-width:1440px!important;margin:0 auto!important;padding:150px var(--artivo-page-x) 90px!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:clamp(36px,7vw,100px)!important;align-items:center!important;background:var(--artivo-paper)!important}
+body.artivo-contact .contact-info{max-width:620px!important}
+body.artivo-contact .contact-label{display:inline-block!important;margin-bottom:18px!important;color:var(--artivo-accent-deep)!important;font-size:.64rem!important;font-weight:800!important;letter-spacing:.17em!important;text-transform:uppercase!important}
+body.artivo-contact .contact-title{margin:0 0 20px!important;color:var(--artivo-ink)!important;font-size:clamp(2.8rem,5.5vw,5.5rem)!important;font-weight:600!important;letter-spacing:-.09em!important;line-height:.98!important}
+body.artivo-contact .contact-title span{font-family:var(--artivo-serif)!important;font-style:italic!important;font-weight:500!important;color:var(--artivo-accent-deep)!important}
+body.artivo-contact .contact-text{max-width:550px!important;color:var(--artivo-muted)!important;font-size:.96rem!important;line-height:1.9!important}
+body.artivo-contact .contact-details{display:grid!important;gap:17px!important;margin:32px 0!important}
+body.artivo-contact .contact-item{display:flex!important;align-items:center!important;gap:13px!important;color:var(--artivo-ink)!important;font-size:.88rem!important}
+body.artivo-contact .contact-item svg{color:var(--artivo-accent-deep)!important;flex:0 0 auto!important}
+body.artivo-contact .contact-item a{text-decoration:none!important}
+body.artivo-contact .contact-actions{display:flex!important;gap:12px!important;flex-wrap:wrap!important;margin-top:25px!important}
+body.artivo-contact .contact-actions a{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:14px 18px!important;background:var(--artivo-ink)!important;color:var(--artivo-paper)!important;text-decoration:none!important;font-size:.65rem!important;font-weight:800!important;letter-spacing:.1em!important;text-transform:uppercase!important}
+body.artivo-contact .contact-actions a.secondary{background:transparent!important;color:var(--artivo-ink)!important;border:1px solid var(--artivo-line)!important}
+body.artivo-contact .project-brief-card{margin-top:34px!important;padding:24px!important;background:var(--artivo-paper-2)!important;border-left:3px solid var(--artivo-accent-deep)!important}
+body.artivo-contact .project-brief-card h2{margin:0 0 8px!important;font-size:1rem!important;color:var(--artivo-ink)!important}
+body.artivo-contact .project-brief-card p{margin:0!important;color:var(--artivo-muted)!important;font-size:.8rem!important;line-height:1.8!important}
+body.artivo-contact .map-section{min-width:0!important}
+body.artivo-contact .map-container{height:540px!important;min-height:400px!important;border-radius:2px!important;overflow:hidden!important;background:var(--artivo-paper-2)!important;box-shadow:0 22px 70px rgba(24,29,23,.1)!important}
+body.artivo-contact .map-container iframe{filter:grayscale(.8) contrast(.95)!important}
+body.artivo-contact .map-glow,
+body.artivo-contact .map-scanline,
+body.artivo-contact .map-particles,
+body.artivo-contact .map-corner,
+body.artivo-contact .map-overlay{display:none!important}
+body.artivo-contact .map-label{left:18px!important;bottom:18px!important;background:var(--artivo-dark)!important;color:white!important;padding:12px 15px!important;font-size:.7rem!important;letter-spacing:.08em!important}
+
+/* Project detail */
+body.artivo-detail .project-hero{position:relative!important;height:min(82svh,900px)!important;min-height:560px!important;background:var(--artivo-dark)!important;overflow:hidden!important}
+body.artivo-detail .project-hero>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+body.artivo-detail .project-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,16,12,.72),transparent 60%)!important;pointer-events:none}
+body.artivo-detail .project-hero-content{position:absolute!important;z-index:2!important;left:var(--artivo-page-x)!important;right:var(--artivo-page-x)!important;bottom:clamp(45px,8vw,100px)!important}
+body.artivo-detail .project-hero-content .project-category{color:#d2dcb9!important;font-size:.65rem!important;letter-spacing:.17em!important;text-transform:uppercase!important}
+body.artivo-detail .project-title{max-width:1000px!important;margin:14px 0 0!important;color:#fff!important;font-size:clamp(2.8rem,7vw,7rem)!important;font-weight:600!important;letter-spacing:-.085em!important;line-height:.98!important}
+body.artivo-detail .project-back-link{top:112px!important;left:var(--artivo-page-x)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important}
+body.artivo-detail .project-info-section{display:grid!important;grid-template-columns:.75fr 1.5fr!important;gap:clamp(35px,7vw,100px)!important;padding:clamp(70px,9vw,130px) var(--artivo-page-x)!important;background:var(--artivo-paper)!important}
+body.artivo-detail .project-meta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:25px!important;align-content:start!important}
+body.artivo-detail .meta-item{padding-top:12px!important;border-top:1px solid var(--artivo-line)!important}
+body.artivo-detail .meta-label{display:block!important;color:var(--artivo-muted)!important;font-size:.58rem!important;letter-spacing:.14em!important;text-transform:uppercase!important}
+body.artivo-detail .meta-value{display:block!important;margin-top:8px!important;color:var(--artivo-ink)!important;font-size:.83rem!important;font-weight:700!important}
+body.artivo-detail .project-description h3{margin:0 0 20px!important;color:var(--artivo-ink)!important;font-size:clamp(1.7rem,3vw,2.8rem)!important;font-weight:500!important;letter-spacing:-.06em!important}
+body.artivo-detail .project-description p{color:var(--artivo-muted)!important;font-size:.92rem!important;line-height:1.95!important}
+body.artivo-detail .project-gallery{padding:0 var(--artivo-page-x) 100px!important;background:var(--artivo-paper)!important}
+body.artivo-detail .project-gallery img{width:100%!important;height:auto!important;display:block!important}
+body.artivo-detail .gallery-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+body.artivo-detail .gallery-item{overflow:hidden!important;background:var(--artivo-paper-2)!important}
+body.artivo-detail .gallery-item img{transition:transform .6s ease!important}
+body.artivo-detail .gallery-item:hover img{transform:scale(1.025)!important}
+
+/* Services page */
+body.artivo-services{background:var(--artivo-paper)!important}
+body.artivo-services .service-hero{padding:155px var(--artivo-page-x) 70px!important;display:grid!important;grid-template-columns:1.03fr .97fr!important;gap:clamp(36px,6vw,90px)!important;align-items:center!important;max-width:1600px!important;margin:0 auto!important}
+body.artivo-services .service-eyebrow{color:var(--artivo-accent-deep)!important;font-size:.63rem!important;font-weight:800!important;letter-spacing:.18em!important;text-transform:uppercase!important}
+body.artivo-services .service-hero h1{max-width:800px!important;margin:23px 0!important;color:var(--artivo-ink)!important;font-size:clamp(3rem,6.2vw,6.4rem)!important;font-weight:600!important;letter-spacing:-.09em!important;line-height:.98!important}
+body.artivo-services .service-hero h1 em{font-family:var(--artivo-serif)!important;font-style:italic!important;font-weight:500!important;color:var(--artivo-accent-deep)!important}
+body.artivo-services .service-hero-copy{max-width:610px!important;color:var(--artivo-muted)!important;font-size:.96rem!important;line-height:1.9!important}
+body.artivo-services .service-hero-actions{display:flex!important;flex-wrap:wrap!important;gap:12px!important;margin-top:30px!important}
+body.artivo-services .service-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:16px!important;padding:15px 19px!important;background:var(--artivo-ink)!important;color:var(--artivo-paper)!important;text-decoration:none!important;font-size:.64rem!important;font-weight:800!important;letter-spacing:.1em!important;text-transform:uppercase!important;border:1px solid var(--artivo-ink)!important;transition:transform .2s ease,background .2s ease!important}
+body.artivo-services .service-button:hover{transform:translateY(-2px)!important;background:var(--artivo-accent-deep)!important;border-color:var(--artivo-accent-deep)!important}
+body.artivo-services .service-button.secondary{background:transparent!important;color:var(--artivo-ink)!important;border-color:var(--artivo-line)!important}
+body.artivo-services .service-hero-visual{position:relative!important;min-height:560px!important;overflow:hidden!important;background:#d3d1c7!important}
+body.artivo-services .service-hero-visual img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+body.artivo-services .service-hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,20,14,.3),transparent 50%)!important}
+body.artivo-services .service-visual-caption{position:absolute!important;z-index:2!important;left:18px!important;right:18px!important;bottom:17px!important;display:flex!important;justify-content:space-between!important;gap:15px!important;color:white!important;font-size:.58rem!important;letter-spacing:.13em!important;text-transform:uppercase!important}
+body.artivo-services .service-intro{padding:60px var(--artivo-page-x)!important;background:var(--artivo-dark)!important;color:var(--artivo-paper)!important}
+body.artivo-services .service-intro-inner{max-width:1440px!important;margin:0 auto!important;display:grid!important;grid-template-columns:.75fr 1.7fr!important;gap:55px!important;align-items:start!important}
+body.artivo-services .service-intro .eyebrow{color:var(--artivo-accent)!important;font-size:.62rem!important;letter-spacing:.17em!important;text-transform:uppercase!important}
+body.artivo-services .service-intro h2{max-width:900px!important;margin:0!important;color:var(--artivo-paper)!important;font-size:clamp(2rem,4.2vw,4.1rem)!important;font-weight:500!important;letter-spacing:-.07em!important;line-height:1.08!important}
+body.artivo-services .service-intro h2 em{font-family:var(--artivo-serif)!important;color:var(--artivo-accent)!important;font-weight:500!important}
+body.artivo-services .service-intro p{max-width:850px!important;margin:20px 0 0!important;color:rgba(243,241,233,.66)!important;font-size:.9rem!important;line-height:1.9!important}
+body.artivo-services .service-section{max-width:1440px!important;margin:0 auto!important;padding:clamp(75px,9vw,130px) var(--artivo-page-x)!important}
+body.artivo-services .service-section-heading{display:flex!important;justify-content:space-between!important;align-items:end!important;gap:30px!important;margin-bottom:40px!important}
+body.artivo-services .service-section-heading .eyebrow{color:var(--artivo-accent-deep)!important;font-size:.62rem!important;font-weight:800!important;letter-spacing:.17em!important;text-transform:uppercase!important}
+body.artivo-services .service-section-heading h2{max-width:720px!important;margin:12px 0 0!important;color:var(--artivo-ink)!important;font-size:clamp(2.2rem,4.5vw,4.5rem)!important;font-weight:500!important;letter-spacing:-.075em!important;line-height:1.02!important}
+body.artivo-services .service-section-heading p{max-width:430px!important;margin:0!important;color:var(--artivo-muted)!important;font-size:.84rem!important;line-height:1.85!important}
+body.artivo-services .service-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+body.artivo-services .service-card{padding:30px!important;min-height:230px!important;background:var(--artivo-paper-2)!important;border:1px solid var(--artivo-line)!important}
+body.artivo-services .service-card-index{color:var(--artivo-accent-deep)!important;font-size:.62rem!important;font-weight:800!important;letter-spacing:.14em!important}
+body.artivo-services .service-card h3{margin:25px 0 10px!important;color:var(--artivo-ink)!important;font-size:1.28rem!important;font-weight:700!important;letter-spacing:-.04em!important}
+body.artivo-services .service-card p{max-width:620px!important;margin:0!important;color:var(--artivo-muted)!important;font-size:.84rem!important;line-height:1.85!important}
+body.artivo-services .service-gallery{display:grid!important;grid-template-columns:1.1fr .9fr .9fr!important;gap:14px!important;margin-top:48px!important}
+body.artivo-services .service-gallery figure{position:relative!important;aspect-ratio:1.15!important;margin:0!important;overflow:hidden!important;background:var(--artivo-paper-2)!important}
+body.artivo-services .service-gallery figure:first-child{aspect-ratio:.95!important}
+body.artivo-services .service-gallery img{width:100%!important;height:100%!important;object-fit:cover!important;transition:transform .65s ease!important}
+body.artivo-services .service-gallery figure:hover img{transform:scale(1.04)!important}
+body.artivo-services .workflow-section{padding:clamp(75px,9vw,125px) var(--artivo-page-x)!important;background:var(--artivo-paper-2)!important}
+body.artivo-services .workflow-inner{max-width:1440px!important;margin:0 auto!important}
+body.artivo-services .workflow-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;margin-top:42px!important}
+body.artivo-services .workflow-step{padding:22px 18px!important;border-top:1px solid rgba(32,37,31,.25)!important}
+body.artivo-services .workflow-step span{color:var(--artivo-accent-deep)!important;font-size:.62rem!important;font-weight:800!important;letter-spacing:.15em!important}
+body.artivo-services .workflow-step h3{margin:22px 0 9px!important;color:var(--artivo-ink)!important;font-size:1rem!important;font-weight:700!important}
+body.artivo-services .workflow-step p{margin:0!important;color:var(--artivo-muted)!important;font-size:.76rem!important;line-height:1.8!important}
+body.artivo-services .collaboration-section{display:grid!important;grid-template-columns:.9fr 1.1fr!important;gap:clamp(35px,8vw,110px)!important;align-items:center!important;max-width:1440px!important;margin:0 auto!important;padding:clamp(75px,9vw,130px) var(--artivo-page-x)!important}
+body.artivo-services .collaboration-section h2{margin:13px 0 20px!important;color:var(--artivo-ink)!important;font-size:clamp(2.3rem,4.6vw,4.6rem)!important;font-weight:500!important;letter-spacing:-.075em!important;line-height:1.03!important}
+body.artivo-services .collaboration-section h2 em{font-family:var(--artivo-serif)!important;color:var(--artivo-accent-deep)!important;font-weight:500!important}
+body.artivo-services .collaboration-section>div>p{color:var(--artivo-muted)!important;font-size:.9rem!important;line-height:1.9!important}
+body.artivo-services .collaboration-points{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+body.artivo-services .collaboration-point{padding:23px!important;background:var(--artivo-paper-2)!important;border:1px solid var(--artivo-line)!important}
+body.artivo-services .collaboration-point h3{margin:0 0 8px!important;color:var(--artivo-ink)!important;font-size:.91rem!important}
+body.artivo-services .collaboration-point p{margin:0!important;color:var(--artivo-muted)!important;font-size:.76rem!important;line-height:1.8!important}
+body.artivo-services .pilot-section{padding:clamp(75px,9vw,125px) var(--artivo-page-x)!important;background:var(--artivo-dark)!important;color:var(--artivo-paper)!important}
+body.artivo-services .pilot-inner{max-width:1440px!important;margin:0 auto!important;display:grid!important;grid-template-columns:1.1fr .9fr!important;gap:60px!important;align-items:center!important}
+body.artivo-services .pilot-section .eyebrow{color:var(--artivo-accent)!important;font-size:.62rem!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+body.artivo-services .pilot-section h2{margin:15px 0!important;color:var(--artivo-paper)!important;font-size:clamp(2.4rem,5vw,5rem)!important;font-weight:500!important;letter-spacing:-.08em!important;line-height:1.02!important}
+body.artivo-services .pilot-section h2 em{font-family:var(--artivo-serif)!important;color:var(--artivo-accent)!important;font-weight:500!important}
+body.artivo-services .pilot-section p{max-width:700px!important;color:rgba(243,241,233,.68)!important;font-size:.88rem!important;line-height:1.9!important}
+body.artivo-services .pilot-note{padding:28px!important;border:1px solid rgba(243,241,233,.22)!important;background:rgba(243,241,233,.04)!important}
+body.artivo-services .pilot-note ul{padding-left:18px!important;margin:0!important;color:rgba(243,241,233,.78)!important;font-size:.78rem!important;line-height:2!important}
+body.artivo-services .service-final-cta{max-width:1440px!important;margin:0 auto!important;padding:clamp(75px,9vw,130px) var(--artivo-page-x)!important}
+body.artivo-services .service-final-cta h2{max-width:1000px!important;margin:18px 0 30px!important;color:var(--artivo-ink)!important;font-size:clamp(2.7rem,6vw,6rem)!important;font-weight:500!important;letter-spacing:-.085em!important;line-height:1!important}
+body.artivo-services .service-final-cta h2 em{font-family:var(--artivo-serif)!important;color:var(--artivo-accent-deep)!important;font-weight:500!important}
+
+/* Shared motion and responsive rules */
+body.artivo-refresh .reveal{opacity:1!important;transform:none!important;filter:none!important}
+@media (max-width:1050px){
+  body.artivo-home .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.artivo-projects .project-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  body.artivo-about .team-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.artivo-services .workflow-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  body.artivo-refresh .footer-content,
+  body.artivo-refresh .footer-top{grid-template-columns:1fr!important;gap:36px!important}
+}
+@media (max-width:760px){
+  body.artivo-refresh .site-header,
+  body.artivo-refresh .header{height:72px!important;min-height:72px!important;padding:0 20px!important}
+  body.artivo-refresh .logo-main{font-size:1.55rem!important}
+  body.artivo-refresh .logo-full{font-size:.52rem!important}
+  body.artivo-refresh .menu-button,
+  body.artivo-refresh .menu-toggle{display:flex!important;align-items:center!important;justify-content:center!important;width:42px!important;height:42px!important;font-size:1.5rem!important}
+  body.artivo-refresh .nav,
+  body.artivo-refresh .nav-links{
+    display:none!important;position:absolute!important;top:72px!important;left:0!important;right:0!important;
+    width:100%!important;padding:18px 22px 24px!important;background:var(--artivo-paper)!important;
+    border-bottom:1px solid var(--artivo-line)!important;box-shadow:0 18px 35px rgba(25,30,23,.09)!important;
+    flex-direction:column!important;align-items:stretch!important;gap:0!important;
+  }
+  body.artivo-refresh .nav.is-open,
+  body.artivo-refresh .nav-links.active{display:flex!important}
+  body.artivo-refresh .nav a,
+  body.artivo-refresh .nav-links a{padding:13px 0!important;border-bottom:1px solid var(--artivo-line)!important;color:var(--artivo-ink)!important}
+  body.artivo-refresh .nav .nav-cta,
+  body.artivo-refresh .nav-links .nav-cta,
+  body.artivo-refresh .nav-links .lets-talk-btn{margin-top:12px!important;padding:14px!important;justify-content:center!important}
+  body.artivo-home .site-header:not(.scrolled) .menu-button{color:white!important}
+  body.artivo-home .site-header:not(.scrolled) .nav.is-open a{color:var(--artivo-ink)!important}
+  body.artivo-home .hero-inner{padding:145px 22px 92px!important}
+  body.artivo-home .hero h1{font-size:clamp(3.1rem,13vw,5.2rem)!important}
+  body.artivo-home .hero-meta{left:22px!important;right:22px!important;bottom:23px!important;font-size:.54rem!important}
+  body.artivo-home .intro-band{grid-template-columns:1fr!important;gap:20px!important;padding:72px 22px!important}
+  body.artivo-home .intro-main h2{font-size:clamp(2.25rem,9vw,3.8rem)!important}
+  body.artivo-home .studio-strip{padding:45px 22px!important}
+  body.artivo-home .studio-strip-inner{grid-template-columns:1fr!important;gap:18px!important}
+  body.artivo-home .section-top{align-items:start!important;flex-direction:column!important}
+  body.artivo-home .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  body.artivo-home .project-card{aspect-ratio:.72!important}
+  body.artivo-home .project-info{left:12px!important;right:12px!important;bottom:12px!important}
+  body.artivo-home .project-name{font-size:.8rem!important}
+  body.artivo-home .project-footnote{font-size:.52rem!important;gap:15px!important}
+  body.artivo-home .philosophy-section{grid-template-columns:1fr!important;padding:70px 22px!important}
+  body.artivo-home .philosophy-visual{min-height:320px!important}
+  body.artivo-home .stats-section{padding:60px 22px!important}
+  body.artivo-home .stats-heading{align-items:start!important;flex-direction:column!important}
+  body.artivo-home .stats-grid{grid-template-columns:repeat(2,1fr)!important;gap:28px 16px!important}
+  body.artivo-home .cta-section{padding:72px 22px!important}
+  body.artivo-home .cta-top{font-size:.55rem!important}
+  body.artivo-home .cta-section h2{font-size:clamp(3rem,13vw,5rem)!important;margin:35px 0!important}
+  body.artivo-home .cta-bottom{align-items:start!important;flex-direction:column!important}
+  body.artivo-projects .page-header{padding:130px 22px 38px!important}
+  body.artivo-projects .snap-grid-container{padding:0 22px 65px!important}
+  body.artivo-projects .project-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  body.artivo-projects .project-item{aspect-ratio:.72!important}
+  body.artivo-projects .project-static-title{left:11px!important;right:11px!important;bottom:12px!important;font-size:.78rem!important}
+  body.artivo-projects .project-content{display:none!important}
+  body.artivo-about .about-hero{min-height:62svh!important;padding:145px 22px 58px!important}
+  body.artivo-about .about-hero:before{top:108px!important;left:22px!important}
+  body.artivo-about .about-statement{font-size:clamp(2.7rem,11vw,4.5rem)!important}
+  body.artivo-about .about-main{padding:68px 22px!important}
+  body.artivo-about .philosophy-cards{grid-template-columns:1fr!important;margin-top:35px!important}
+  body.artivo-about .team-section{padding:68px 22px!important}
+  body.artivo-about .team-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 12px!important}
+  body.artivo-about .member-name{font-size:.8rem!important}
+  body.artivo-about .member-role{font-size:.57rem!important}
+  body.artivo-contact .contact-container{grid-template-columns:1fr!important;padding:125px 22px 65px!important;gap:38px!important}
+  body.artivo-contact .map-container{height:340px!important;min-height:300px!important}
+  body.artivo-detail .project-hero{height:72svh!important;min-height:480px!important}
+  body.artivo-detail .project-back-link{top:92px!important;left:22px!important}
+  body.artivo-detail .project-info-section{grid-template-columns:1fr!important;padding:65px 22px!important}
+  body.artivo-detail .project-gallery{padding:0 22px 65px!important}
+  body.artivo-detail .gallery-grid{grid-template-columns:1fr!important}
+  body.artivo-services .service-hero{grid-template-columns:1fr!important;padding:125px 22px 55px!important;gap:30px!important}
+  body.artivo-services .service-hero h1{font-size:clamp(3rem,12vw,4.8rem)!important}
+  body.artivo-services .service-hero-visual{min-height:360px!important}
+  body.artivo-services .service-intro{padding:48px 22px!important}
+  body.artivo-services .service-intro-inner{grid-template-columns:1fr!important;gap:18px!important}
+  body.artivo-services .service-section{padding:68px 22px!important}
+  body.artivo-services .service-section-heading{align-items:start!important;flex-direction:column!important}
+  body.artivo-services .service-grid{grid-template-columns:1fr!important}
+  body.artivo-services .service-gallery{grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:30px!important}
+  body.artivo-services .service-gallery figure:first-child{grid-column:1/-1!important;aspect-ratio:1.2!important}
+  body.artivo-services .workflow-section{padding:68px 22px!important}
+  body.artivo-services .workflow-grid{grid-template-columns:1fr 1fr!important;gap:10px!important}
+  body.artivo-services .workflow-step{padding:18px 12px!important}
+  body.artivo-services .collaboration-section{grid-template-columns:1fr!important;padding:68px 22px!important}
+  body.artivo-services .collaboration-points{grid-template-columns:1fr!important}
+  body.artivo-services .pilot-section{padding:68px 22px!important}
+  body.artivo-services .pilot-inner{grid-template-columns:1fr!important;gap:28px!important}
+  body.artivo-services .service-final-cta{padding:68px 22px!important}
+  body.artivo-refresh .footer,
+  body.artivo-refresh footer{padding:55px 22px 22px!important}
+  body.artivo-refresh .footer-columns{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:26px 16px!important}
+  body.artivo-refresh .footer-bottom{flex-direction:column!important;gap:8px!important}
+}
+@media (max-width:420px){
+  body.artivo-home .project-grid{grid-template-columns:1fr!important}
+  body.artivo-projects .project-row{grid-template-columns:1fr!important}
+  body.artivo-about .team-grid{grid-template-columns:1fr 1fr!important}
+  body.artivo-services .workflow-grid{grid-template-columns:1fr!important}
+  body.artivo-refresh .footer-columns{grid-template-columns:1fr 1fr!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body.artivo-refresh *,body.artivo-refresh *:before,body.artivo-refresh *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
