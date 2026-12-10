@@ -758,7 +758,7 @@ body{background:var(--ivory);}
   width:100%;
   height:100vh;
   height:100svh;
-  min-height:520px;
+  min-height:0;
   overflow:hidden;
   background:#060b1a;
   isolation:isolate;
@@ -778,8 +778,10 @@ body{background:var(--ivory);}
   display:block;
   width:100%;
   height:100%;
-  max-width:none;
-  object-fit:cover;
+  max-width:100%;
+  max-height:100%;
+  aspect-ratio:16 / 9;
+  object-fit:contain;
   object-position:center center;
   background:#060b1a;
   transform:translateZ(0);
