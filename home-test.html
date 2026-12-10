@@ -1252,8 +1252,8 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   const videoUrl = 'assets/videos/background-video.mp4';
   const mobileAtlasUrl = 'assets/video-frames/mobile-scrub-atlas.webp';
 
-  // 120 frames: 10 columns × 12 rows, 360 × 203 px per frame.
-  const atlasConfig = { columns: 10, rows: 24, count: 240, frameWidth: 256, frameHeight: 144, duration: 10 };
+  // 120 frames: 10 columns × 12 rows, 256 × 144 px per frame (12 fps).
+  const atlasConfig = { columns: 10, rows: 12, count: 120, frameWidth: 256, frameHeight: 144, duration: 10 };
 
   let duration = 0;
   let metadataReady = false;
@@ -1333,7 +1333,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   }
 
   function initializeSmoothScroll() {
-    if (reducedMotion || !window.Lenis) return;
+    if (reducedMotion || touchDevice || !window.Lenis) return;
     const options = touchDevice
       ? { syncTouch:true, syncTouchLerp:0.075, touchMultiplier:0.75, touchInertiaMultiplier:32, lerp:0.09, wheelMultiplier:0.9 }
       : { lerp:0.085, wheelMultiplier:0.9, smoothWheel:true };
@@ -1351,6 +1351,14 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 
   function initializeScrub() {
     if (!metadataReady || scrubTween) return;
+    if (touchDevice) {
+      // Mobile uses native browser scrolling; a single rAF samples scroll position and draws
+      // a pre-rendered frame. Avoid Lenis + ScrollTrigger tweening on touch devices.
+      window.addEventListener('scroll', scheduleFallbackRender, { passive:true });
+      window.addEventListener('resize', scheduleFallbackRender, { passive:true });
+      scheduleFallbackRender();
+      return;
+    }
     const playhead = { progress: chapterProgress() };
     if (window.gsap && window.ScrollTrigger) {
       window.gsap.registerPlugin(window.ScrollTrigger);
@@ -1477,7 +1485,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     // StudiaZone-style mobile playback: draw pre-extracted frames instead of seeking a paused MP4.
     tryLoadMobileAtlas().then((ready) => {
       if (!ready) {
-        showError('Mobile frame sequence is not installed','Upload assets/video-frames/mobile-scrub-atlas.webp to the GitHub repository, then reload this test page.');
+        showError('Mobile sequence is temporarily unavailable','The optimized mobile frame sequence could not be loaded. Please reload in a moment.');
       }
     });
   } else {
