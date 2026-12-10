@@ -984,6 +984,16 @@ body{
 html{scroll-behavior:auto!important}
 html.lenis,html.lenis body{height:auto}
 html.lenis.lenis-smooth{scroll-behavior:auto!important}
+
+.afv-stage.has-mobile-frames .afv-video{display:none}
+.afv-video-canvas{
+  position:absolute;left:50%;top:50%;
+  width:min(100vw,calc(100svh * 16 / 9));
+  height:auto;max-width:100%;max-height:100%;
+  aspect-ratio:16/9;display:none;transform:translate(-50%,-50%);
+  background:#060b1a;
+}
+.afv-stage.has-mobile-frames .afv-video-canvas{display:block}
 </style>
 
 </head>
@@ -1022,7 +1032,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 <section class="afv-chapter" id="artivo-featured-villa" aria-label="Beykoz Modern Villa architectural transformation">
   <div class="afv-stage" id="afv-stage">
     <div class="afv-video-wrap">
-      <video class="afv-video" id="afv-scroll-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="Beykoz Modern Villa architectural transformation film">
+      <video class="afv-video" id="afv-scroll-video" muted playsinline webkit-playsinline preload="none" disablepictureinpicture aria-label="Beykoz Modern Villa architectural transformation film">
         <source src="assets/videos/background-video.mp4" type="video/mp4"/>
       </video>
     </div>
@@ -1229,16 +1239,21 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 <script id="artivo-featured-villa-script">
 (() => {
   const chapter = document.getElementById('artivo-featured-villa');
+  const stage = document.getElementById('afv-stage');
   const video = document.getElementById('afv-scroll-video');
   const loading = document.getElementById('afv-loading');
   const loadingTitle = document.getElementById('afv-loading-title');
   const loadingText = document.getElementById('afv-loading-text');
-  if (!chapter || !video || chapter.dataset.scrubInitialized === 'true') return;
+  if (!chapter || !stage || !video || chapter.dataset.scrubInitialized === 'true') return;
   chapter.dataset.scrubInitialized = 'true';
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touchDevice = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 700px)').matches;
-  const sourceUrl = 'assets/videos/background-video.mp4';
+  const videoUrl = 'assets/videos/background-video.mp4';
+  const mobileAtlasUrl = 'assets/video-frames/mobile-scrub-atlas.jpg';
+
+  // 120 frames: 10 columns × 12 rows, 360 × 203 px per frame.
+  const atlasConfig = { columns: 10, rows: 12, count: 120, frameWidth: 360, frameHeight: 203, duration: 10 };
 
   let duration = 0;
   let metadataReady = false;
@@ -1248,6 +1263,10 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   let objectUrl = null;
   let lenis = null;
   let scrubTween = null;
+  let mobileAtlas = null;
+  let mobileCanvas = null;
+  let mobileContext = null;
+  let lastMobileFrame = -1;
   let fallbackRaf = 0;
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -1267,27 +1286,41 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 
   function chapterProgress() {
     const rect = chapter.getBoundingClientRect();
-    const travel = Math.max(1, chapter.offsetHeight - window.innerHeight);
+    const travel = Math.max(1, chapter.offsetHeight - stage.offsetHeight);
     return clamp(-rect.top / travel, 0, 1);
   }
 
-  // Keep only one decode/seek operation in flight; the newest target replaces older scroll targets.
-  function applySeek() {
-    if (!metadataReady || video.seeking || seeking) return;
+  function drawMobileFrame(progress) {
+    if (!mobileAtlas || !mobileContext || !mobileCanvas) return;
+    const frame = Math.min(atlasConfig.count - 1, Math.round(clamp(progress, 0, 1) * (atlasConfig.count - 1)));
+    if (frame === lastMobileFrame) return;
+    const column = frame % atlasConfig.columns;
+    const row = Math.floor(frame / atlasConfig.columns);
+    const sx = column * atlasConfig.frameWidth;
+    const sy = row * atlasConfig.frameHeight;
+    mobileContext.clearRect(0, 0, mobileCanvas.width, mobileCanvas.height);
+    mobileContext.drawImage(mobileAtlas, sx, sy, atlasConfig.frameWidth, atlasConfig.frameHeight, 0, 0, mobileCanvas.width, mobileCanvas.height);
+    lastMobileFrame = frame;
+  }
+
+  function applyVideoSeek() {
+    if (!metadataReady || video.seeking || seeking || mobileAtlas) return;
     const target = clamp(desiredTime, 0, Math.max(0, duration - 0.04));
     if (Math.abs(video.currentTime - target) > 0.035) {
       seeking = true;
-      try {
-        video.currentTime = target;
-      } catch (error) {
-        seeking = false;
-      }
+      try { video.currentTime = target; }
+      catch (error) { seeking = false; }
     }
   }
 
   function updateTarget(progress) {
-    desiredTime = clamp(progress, 0, 1) * duration;
-    applySeek();
+    const p = clamp(progress, 0, 1);
+    if (mobileAtlas) {
+      drawMobileFrame(p);
+      return;
+    }
+    desiredTime = p * duration;
+    applyVideoSeek();
   }
 
   function fallbackRender() {
@@ -1301,73 +1334,103 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 
   function initializeSmoothScroll() {
     if (reducedMotion || !window.Lenis) return;
-
     const options = touchDevice
-      ? {
-          syncTouch: true,
-          syncTouchLerp: 0.075,
-          touchMultiplier: 0.75,
-          touchInertiaMultiplier: 32,
-          lerp: 0.09,
-          wheelMultiplier: 0.9
-        }
-      : {
-          lerp: 0.085,
-          wheelMultiplier: 0.9,
-          smoothWheel: true
-        };
-
+      ? { syncTouch:true, syncTouchLerp:0.075, touchMultiplier:0.75, touchInertiaMultiplier:32, lerp:0.09, wheelMultiplier:0.9 }
+      : { lerp:0.085, wheelMultiplier:0.9, smoothWheel:true };
     lenis = new window.Lenis(options);
     window.__artivoLenis = lenis;
-
     if (window.gsap) {
-      lenis.on('scroll', () => {
-        if (window.ScrollTrigger) window.ScrollTrigger.update();
-      });
+      lenis.on('scroll', () => { if (window.ScrollTrigger) window.ScrollTrigger.update(); });
       window.gsap.ticker.add((time) => lenis.raf(time * 1000));
       window.gsap.ticker.lagSmoothing(0);
     } else {
-      const rafLoop = (time) => {
-        lenis.raf(time);
-        requestAnimationFrame(rafLoop);
-      };
+      const rafLoop = (time) => { lenis.raf(time); requestAnimationFrame(rafLoop); };
       requestAnimationFrame(rafLoop);
     }
   }
 
   function initializeScrub() {
     if (!metadataReady || scrubTween) return;
-
-    const startProgress = chapterProgress();
-    const playhead = { progress: startProgress };
-
+    const playhead = { progress: chapterProgress() };
     if (window.gsap && window.ScrollTrigger) {
       window.gsap.registerPlugin(window.ScrollTrigger);
-
       scrubTween = window.gsap.to(playhead, {
-        progress: 1,
-        ease: 'none',
-        onUpdate: () => updateTarget(playhead.progress),
-        scrollTrigger: {
-          trigger: chapter,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: reducedMotion ? 0 : (touchDevice ? 0.42 : 0.9),
-          pin: false,
-          invalidateOnRefresh: true,
-          onRefresh: (self) => {
-            playhead.progress = self.progress;
-            updateTarget(self.progress);
-          }
+        progress:1,
+        ease:'none',
+        onUpdate:() => updateTarget(playhead.progress),
+        scrollTrigger:{
+          trigger:chapter,
+          start:'top top',
+          end:'bottom bottom',
+          scrub:reducedMotion ? 0 : (touchDevice ? 0.42 : 0.9),
+          pin:false,
+          invalidateOnRefresh:true,
+          onRefresh:(self) => { playhead.progress=self.progress; updateTarget(self.progress); }
         }
       });
-
       window.ScrollTrigger.refresh();
+      updateTarget(chapterProgress());
     } else {
-      window.addEventListener('scroll', scheduleFallbackRender, { passive: true });
-      window.addEventListener('resize', scheduleFallbackRender, { passive: true });
+      window.addEventListener('scroll',scheduleFallbackRender,{passive:true});
+      window.addEventListener('resize',scheduleFallbackRender,{passive:true});
       scheduleFallbackRender();
     }
+  }
+
+  function activateMobileAtlas(image) {
+    mobileAtlas = image;
+    duration = atlasConfig.duration;
+    mobileCanvas = document.createElement('canvas');
+    mobileCanvas.className = 'afv-video-canvas';
+    mobileCanvas.width = 720;
+    mobileCanvas.height = 405;
+    mobileContext = mobileCanvas.getContext('2d',{alpha:false,desynchronized:true});
+    if (!mobileContext) throw new Error('Canvas 2D context unavailable.');
+    video.parentElement.appendChild(mobileCanvas);
+    stage.classList.add('has-mobile-frames');
+    metadataReady = true;
+    lastMobileFrame = -1;
+    initializeScrub();
+    drawMobileFrame(chapterProgress());
+    hideLoading();
+  }
+
+  function tryLoadMobileAtlas() {
+    return new Promise((resolve) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = () => {
+        try {
+          if (image.naturalWidth !== atlasConfig.columns * atlasConfig.frameWidth ||
+              image.naturalHeight !== atlasConfig.rows * atlasConfig.frameHeight) {
+            throw new Error('Unexpected frame atlas dimensions.');
+          }
+          activateMobileAtlas(image);
+          resolve(true);
+        } catch (error) { resolve(false); }
+      };
+      image.onerror = () => resolve(false);
+      image.src = mobileAtlasUrl;
+    });
+  }
+
+  function loadDesktopVideoBlob() {
+    fetch(videoUrl,{cache:'force-cache'})
+      .then((response) => {
+        if (!response.ok) throw new Error('Video request failed: ' + response.status);
+        return response.blob();
+      })
+      .then((blob) => {
+        if (!blob.size) throw new Error('Empty video file.');
+        objectUrl = URL.createObjectURL(blob);
+        video.removeAttribute('src');
+        video.src = objectUrl;
+        video.load();
+      })
+      .catch(() => {
+        video.src = videoUrl;
+        video.load();
+      });
   }
 
   video.addEventListener('loadedmetadata', () => {
@@ -1377,9 +1440,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     video.pause();
     clearTimeout(loadTimer);
     desiredTime = chapterProgress() * duration;
-    try {
-      video.currentTime = desiredTime;
-    } catch (error) {}
+    try { video.currentTime = desiredTime; } catch (error) {}
     initializeScrub();
     if (video.readyState >= 2) hideLoading();
   });
@@ -1392,70 +1453,53 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
       initializeScrub();
     }
     hideLoading();
-  }, { once: true });
+  }, { once:true });
 
-  video.addEventListener('canplay', hideLoading, { once: true });
-
-  video.addEventListener('seeked', () => {
+  video.addEventListener('canplay',hideLoading,{once:true});
+  video.addEventListener('seeked',() => {
     seeking = false;
-    // Catch up to the most recent eased scroll position, not every intermediate wheel/touch event.
-    if (Math.abs(desiredTime - video.currentTime) > 0.07) applySeek();
+    if (Math.abs(desiredTime - video.currentTime) > 0.07) applyVideoSeek();
   });
-
-  video.addEventListener('error', () => {
+  video.addEventListener('error',() => {
+    if (mobileAtlas) return;
     const code = video.error ? video.error.code : 0;
     const messages = {
-      1: 'The browser stopped loading the video.',
-      2: 'The browser could not read the video file.',
-      3: 'The video could not be decoded.',
-      4: 'The video file was not found or its format is unsupported.'
+      1:'The browser stopped loading the video.',
+      2:'The browser could not read the video file.',
+      3:'The video could not be decoded.',
+      4:'The video file was not found or its format is unsupported.'
     };
-    showError('Video could not be loaded', messages[code] || 'An unexpected video loading error occurred.');
+    showError('Video could not be loaded',messages[code] || 'An unexpected video loading error occurred.');
   });
-
-  function loadFromBlob() {
-    // Download once into a Blob so random frame access is local rather than repeated HTTP range requests.
-    // If the browser blocks fetch/Blob for any reason, the normal same-origin video source remains the fallback.
-    fetch(sourceUrl, { cache: 'force-cache' })
-      .then((response) => {
-        if (!response.ok) throw new Error('Video request failed: ' + response.status);
-        return response.blob();
-      })
-      .then((blob) => {
-        if (!blob.size) throw new Error('Empty video file');
-        objectUrl = URL.createObjectURL(blob);
-        video.removeAttribute('src');
-        video.src = objectUrl;
-        video.load();
-      })
-      .catch(() => {
-        video.src = sourceUrl;
-        video.load();
-      });
-  }
 
   initializeSmoothScroll();
-  loadFromBlob();
+  if (touchDevice) {
+    // StudiaZone-style mobile playback: draw pre-extracted frames instead of seeking a paused MP4.
+    tryLoadMobileAtlas().then((ready) => {
+      if (!ready) {
+        if (loadingText) loadingText.textContent = 'Mobile frame sequence unavailable; using video fallback…';
+        loadDesktopVideoBlob();
+      }
+    });
+  } else {
+    loadDesktopVideoBlob();
+  }
 
-  window.addEventListener('resize', () => {
+  window.addEventListener('resize',() => {
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     else scheduleFallbackRender();
-  }, { passive: true });
-
-  window.addEventListener('pageshow', () => {
+  },{passive:true});
+  window.addEventListener('pageshow',() => {
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     else scheduleFallbackRender();
   });
-
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide',() => {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
-  }, { once: true });
+  },{once:true});
 
   loadTimer = window.setTimeout(() => {
-    if (!metadataReady) {
-      showError('The video is taking too long to load', 'Check the connection and reload the page. The film is loaded from assets/videos/background-video.mp4.');
-    }
-  }, 20000);
+    if (!metadataReady) showError('The video is taking too long to load','Check the connection and reload the page. The required media is loaded from the assets folder.');
+  },20000);
 })();
 </script>
 </body>
