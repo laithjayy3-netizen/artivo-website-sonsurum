@@ -966,6 +966,18 @@ body{background:var(--ivory);}
   .afv-details{font-size:10px;gap:4px 10px}
 }
 </style>
+<style id="artivo-sticky-overflow-fix">
+/* Sticky-scroll fix:
+   The page previously applied overflow-x:hidden to BOTH html and body.
+   That can create an unintended scrolling ancestor and prevent the pinned
+   video stage from following the viewport, leaving only the long dark chapter.
+   clip hides horizontal overflow without creating a new scroll container. */
+html,
+body{
+  overflow-x:clip !important;
+  overflow-y:visible !important;
+}
+</style>
 </head>
 <body><div class="custom-cursor" id="customCursor"></div><canvas aria-hidden="true" id="bgCanvas"></canvas><div aria-hidden="true" class="ambient-overlay"></div><div aria-hidden="true" class="intro-preserved" id="intro">
 <div class="intro-orbit intro-orbit-a"></div>
