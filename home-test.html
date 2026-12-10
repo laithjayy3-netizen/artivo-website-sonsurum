@@ -741,60 +741,231 @@ body{background:var(--ivory);}
 </style>
 
 <style id="artivo-featured-villa-styles">
-/* ARTIVO — featured project video reveal (scoped; home-test only) */
-.artivo-featured-villa{position:relative;isolation:isolate;display:flex;align-items:center;min-height:100svh;overflow:hidden;padding:clamp(66px,7.2vw,112px) clamp(22px,5vw,78px);color:var(--paper,#e9e6dc);background:radial-gradient(ellipse 60% 60% at 82% 48%,rgba(126,143,98,.13),transparent 70%),linear-gradient(135deg,#20251d 0%,#171b15 54%,#11140f 100%);border-top:1px solid rgba(207,215,183,.13);border-bottom:1px solid rgba(207,215,183,.13)}
-.artivo-featured-villa::before{content:"";position:absolute;width:min(54vw,760px);aspect-ratio:1;right:-18vw;top:-35%;border:1px solid rgba(207,215,183,.075);border-radius:50%;box-shadow:0 0 0 48px rgba(207,215,183,.025),0 0 0 96px rgba(207,215,183,.018);pointer-events:none}
-.afv-shell{position:relative;z-index:1;width:min(100%,1480px);margin:0 auto}
-.afv-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 0 clamp(22px,2.4vw,34px);color:rgba(233,230,220,.58);font-size:.61rem;letter-spacing:.2em;text-transform:uppercase}
-.afv-heading .afv-index{display:inline-flex;align-items:center;gap:12px;color:#d0d8b6}
-.afv-heading .afv-index::before{content:"";width:32px;height:1px;background:#cfd7b7;box-shadow:0 0 12px rgba(207,215,183,.25)}
-.afv-grid{display:grid;grid-template-columns:minmax(285px,.76fr) minmax(0,1.58fr);gap:clamp(22px,3.25vw,54px);align-items:stretch;direction:ltr}
-.afv-info{position:relative;display:flex;flex-direction:column;min-width:0;min-height:100%;overflow:hidden;padding:clamp(25px,3vw,43px);border:1px solid rgba(207,215,183,.2);background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 58%),rgba(32,37,29,.78);box-shadow:0 24px 70px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.afv-info::after{content:"";position:absolute;width:190px;height:190px;right:-105px;bottom:-112px;border:1px solid rgba(207,215,183,.18);border-radius:50%;box-shadow:0 0 0 22px rgba(207,215,183,.025),0 0 0 44px rgba(207,215,183,.018);pointer-events:none}
-.afv-info-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid rgba(233,230,220,.16);color:rgba(233,230,220,.58);font-size:.58rem;letter-spacing:.17em;text-transform:uppercase}
-.afv-info-top strong{color:#d0d8b6;font-weight:600}
-.afv-category{margin-top:clamp(27px,3vw,42px);color:#cfd7b7;font-size:.6rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
-.afv-title{margin-top:17px;color:#f4f2e9;font:600 clamp(2.65rem,4.45vw,5.1rem)/.9 var(--display,"Manrope",sans-serif);letter-spacing:-.085em;overflow-wrap:anywhere}
-.afv-title span{display:block}
-.afv-title em{display:block;margin-top:8px;color:#d0b38d;font:500 .78em/.98 var(--serif,"Playfair Display",Georgia,serif);letter-spacing:-.055em}
-.afv-description{max-width:430px;margin-top:clamp(22px,2.25vw,31px);color:rgba(233,230,220,.7);font-size:clamp(.84rem,.98vw,.96rem);line-height:1.85;text-wrap:pretty}
-.afv-details{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;margin-top:auto;padding-top:clamp(24px,2.5vw,34px)}
-.afv-detail{min-width:0;padding-top:12px;border-top:1px solid rgba(207,215,183,.19)}
-.afv-detail-label{display:block;margin-bottom:7px;color:rgba(233,230,220,.46);font-size:.53rem;letter-spacing:.16em;text-transform:uppercase}
-.afv-detail-value{display:block;color:#f1efe6;font:500 clamp(.76rem,.92vw,.9rem)/1.5 var(--sans,"DM Sans",sans-serif);overflow-wrap:anywhere}
-.afv-media-column{display:flex;flex-direction:column;justify-content:center;min-width:0}
-.afv-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#080b09;border:1px solid rgba(207,215,183,.22);box-shadow:0 28px 78px rgba(0,0,0,.32),0 0 0 8px rgba(207,215,183,.025)}
-.afv-video{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;background:#080b09}
-.afv-frame::after{content:"";position:absolute;inset:45% 0 0;z-index:1;background:linear-gradient(180deg,transparent,rgba(8,11,9,.22));pointer-events:none}
-.afv-loader{position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;color:rgba(241,239,230,.72);background:linear-gradient(135deg,rgba(10,13,10,.82),rgba(10,13,10,.48));font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;transition:opacity .35s ease,visibility .35s ease}
-.afv-loader::before{content:"";width:7px;height:7px;border-radius:50%;background:#cfd7b7;box-shadow:0 0 15px rgba(207,215,183,.55);animation:afvPulse 1.15s ease-in-out infinite}
-.artivo-featured-villa.is-ready .afv-loader{opacity:0;visibility:hidden}
-.artivo-featured-villa.has-video-error .afv-loader{opacity:1;visibility:visible;color:#e8c7a6}
-.artivo-featured-villa.has-video-error .afv-loader::before{background:#d7a779;animation:none}
-@keyframes afvPulse{50%{opacity:.35;transform:scale(.78)}}
-.afv-media-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:17px;color:rgba(233,230,220,.48);font-size:.56rem;letter-spacing:.16em;text-transform:uppercase}
-.afv-media-footer .afv-scroll-hint{display:inline-flex;align-items:center;gap:10px;color:#d0d8b6}
-.afv-scroll-hint::after{content:"↓";font-size:.95rem;line-height:1}
-.afv-progress{height:2px;margin-top:13px;overflow:hidden;background:rgba(233,230,220,.14)}
-.afv-progress-fill{display:block;width:0;height:100%;background:linear-gradient(90deg,#87966d,#d0d8b6);box-shadow:0 0 12px rgba(207,215,183,.35);transition:width .05s linear}
-.artivo-featured-villa.is-ready .afv-frame{border-color:rgba(207,215,183,.3)}
-@media(max-width:1050px){.afv-grid{grid-template-columns:minmax(250px,.82fr) minmax(0,1.35fr);gap:22px}.afv-info{padding:25px}.afv-title{font-size:clamp(2.45rem,4.6vw,4rem)}.afv-details{gap:16px 12px}}
-@media(max-width:700px){
- .artivo-featured-villa{display:block;min-height:0;padding:66px 20px 72px}
- .afv-heading{margin-bottom:20px;font-size:.51rem;letter-spacing:.14em}
- .afv-heading .afv-index{gap:8px}.afv-heading .afv-index::before{width:22px}
- .afv-grid{display:flex;flex-direction:column;gap:19px}
- .afv-media-column{order:1}.afv-info{order:2;min-height:0;padding:23px 22px 25px}
- .afv-info-top{padding-bottom:14px;font-size:.51rem}
- .afv-category{margin-top:22px;font-size:.52rem}
- .afv-title{margin-top:13px;font-size:clamp(2.55rem,12vw,4.2rem);line-height:.92}
- .afv-title em{margin-top:5px}.afv-description{margin-top:17px;font-size:.84rem;line-height:1.75}
- .afv-details{gap:15px 12px;margin-top:23px;padding-top:19px}
- .afv-detail-label{font-size:.48rem;margin-bottom:5px}.afv-detail-value{font-size:.75rem;line-height:1.45}
- .afv-media-footer{margin-top:12px;font-size:.48rem;letter-spacing:.12em}.afv-progress{margin-top:10px}
+/* ARTIVO — full-bleed pinned architectural film */
+.afv-chapter{
+  position:relative;
+  width:100%;
+  height:720vh;
+  height:720svh;
+  margin:0;
+  padding:0;
+  background:#060b1a;
+  isolation:isolate;
 }
-@media(max-width:390px){.artivo-featured-villa{padding-inline:16px}.afv-heading{font-size:.47rem}.afv-info{padding-inline:19px}.afv-details{grid-template-columns:1fr 1fr}.afv-detail-value{font-size:.72rem}}
-@media(prefers-reduced-motion:reduce){.afv-loader::before{animation:none}.afv-progress-fill{transition:none}}
+.afv-stage{
+  position:sticky;
+  top:0;
+  width:100%;
+  height:100vh;
+  height:100svh;
+  min-height:520px;
+  overflow:hidden;
+  background:#060b1a;
+  isolation:isolate;
+  touch-action:pan-y;
+}
+.afv-video-wrap{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:#060b1a;
+}
+.afv-video{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:none;
+  object-fit:cover;
+  object-position:center center;
+  background:#060b1a;
+  transform:translateZ(0);
+  backface-visibility:hidden;
+}
+.afv-vignette{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(6,11,26,.88) 0%,rgba(6,11,26,.62) 24%,rgba(6,11,26,.24) 46%,rgba(6,11,26,0) 72%),
+    linear-gradient(0deg,rgba(6,11,26,.3),transparent 32%);
+}
+.afv-info{
+  position:absolute;
+  left:clamp(20px,4vw,64px);
+  top:50%;
+  transform:translateY(-50%);
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  width:min(390px,calc(100% - 40px));
+  max-height:calc(100% - 48px);
+  overflow:auto;
+  padding:clamp(23px,2.35vw,30px);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:26px;
+  color:#f5f5f7;
+  background:linear-gradient(145deg,rgba(18,29,55,.86),rgba(8,15,32,.78));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 18px 58px rgba(0,0,0,.38);
+  backdrop-filter:blur(24px) saturate(155%);
+  -webkit-backdrop-filter:blur(24px) saturate(155%);
+  scrollbar-width:none;
+}
+.afv-info::-webkit-scrollbar{display:none}
+.afv-info-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  color:#a1a7b8;
+  font-size:12px;
+  line-height:1.4;
+}
+.afv-info-top strong{font-weight:500;color:#a1a7b8}
+.afv-category{
+  color:#c9a27a;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.09em;
+}
+.afv-title{
+  margin:0;
+  color:#f5f5f7;
+  font:700 clamp(37px,4vw,58px)/.98 var(--display,"Manrope",sans-serif);
+  letter-spacing:-.055em;
+}
+.afv-title em{
+  display:block;
+  margin-top:3px;
+  color:#e2c79f;
+  font:700 .86em/.98 var(--display,"Manrope",sans-serif);
+  font-style:normal;
+  letter-spacing:-.05em;
+}
+.afv-description{
+  margin:0;
+  color:#a1a7b8;
+  font-size:13px;
+  line-height:1.65;
+  text-wrap:pretty;
+}
+.afv-details{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:8px 16px;
+  margin:0;
+  font-size:13px;
+  line-height:1.5;
+}
+.afv-details dt{color:#a1a7b8}
+.afv-details dd{margin:0;color:#f0f1f5}
+.afv-scroll-cue{
+  position:absolute;
+  right:clamp(20px,4vw,64px);
+  bottom:30px;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 16px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:999px;
+  color:rgba(245,245,247,.88);
+  background:rgba(8,15,32,.38);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  font-size:12px;
+  letter-spacing:.03em;
+  pointer-events:none;
+}
+.afv-scroll-cue span{color:#e2c79f;font-size:16px;line-height:1}
+.afv-loading{
+  position:absolute;
+  inset:0;
+  z-index:10;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  color:#a1a7b8;
+  background:rgba(6,11,26,.88);
+  text-align:center;
+  font-size:13px;
+  letter-spacing:.02em;
+  transition:opacity .35s ease,visibility .35s ease;
+}
+.afv-loading-card{
+  max-width:400px;
+  padding:20px 24px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:20px;
+  background:rgba(11,20,43,.9);
+  box-shadow:0 18px 60px rgba(0,0,0,.35);
+}
+.afv-loading small{
+  display:block;
+  margin-top:8px;
+  color:#a1a7b8;
+  font-size:11px;
+  line-height:1.55;
+}
+.afv-loading.hide{opacity:0;visibility:hidden;pointer-events:none}
+.afv-loading.error{opacity:1;visibility:visible;background:rgba(6,11,26,.94);color:#e2c79f}
+@media(max-width:1000px){
+  .afv-info{left:clamp(18px,3vw,32px);width:min(365px,calc(100% - 36px))}
+}
+@media(max-width:700px){
+  .afv-chapter{height:720svh;height:720vh}
+  .afv-stage{height:100svh;height:100vh;min-height:0}
+  .afv-video{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:center 43%;
+  }
+  .afv-vignette{
+    background:linear-gradient(0deg,rgba(6,11,26,.28),transparent 32%);
+  }
+  .afv-info{
+    left:12px;
+    right:auto;
+    bottom:max(14px,env(safe-area-inset-bottom));
+    top:auto;
+    transform:none;
+    width:min(340px,calc(100% - 24px));
+    max-height:46svh;
+    gap:9px;
+    padding:16px 17px 15px;
+    border-radius:21px;
+    background:linear-gradient(145deg,rgba(13,24,48,.91),rgba(7,13,29,.88));
+  }
+  .afv-info-top{font-size:10px}
+  .afv-category{font-size:10px;letter-spacing:.08em}
+  .afv-title{font-size:clamp(30px,8.7vw,38px)}
+  .afv-description{display:none}
+  .afv-details{gap:5px 12px;font-size:11px;line-height:1.4}
+  .afv-scroll-cue{display:none}
+}
+@media(max-width:390px){
+  .afv-info{left:10px;width:min(320px,calc(100% - 20px));padding:14px 15px}
+  .afv-info-top{font-size:9px}
+  .afv-title{font-size:30px}
+  .afv-details{font-size:10px}
+}
+@media(max-height:650px) and (max-width:700px){
+  .afv-info{max-height:42svh;gap:7px;padding:12px 14px}
+  .afv-category{font-size:9px}
+  .afv-title{font-size:28px}
+  .afv-details{font-size:10px;gap:4px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .afv-chapter{height:100svh}
+  .afv-stage{position:relative}
+}
 </style>
 </head>
 <body><div class="custom-cursor" id="customCursor"></div><canvas aria-hidden="true" id="bgCanvas"></canvas><div aria-hidden="true" class="ambient-overlay"></div><div aria-hidden="true" class="intro-preserved" id="intro">
@@ -829,34 +1000,31 @@ body{background:var(--ivory);}
 <div class="intro-side"><span class="section-index">01 / The Artivo point of view</span></div>
 <div class="intro-main reveal"><h2>We don't design spaces.<br/>We craft <em>experiences</em><br/>that breathe, move, and inspire.</h2></div>
 </section>
-<section class="artivo-featured-villa" id="artivo-featured-villa" aria-labelledby="afv-title">
-  <div class="afv-shell">
-    <div class="afv-heading">
-      <span class="afv-index">02 / Featured project</span>
-      <span>Architecture in motion · 2026</span>
+<section class="afv-chapter" id="artivo-featured-villa" aria-label="Beykoz Modern Villa architectural transformation">
+  <div class="afv-stage" id="afv-stage">
+    <div class="afv-video-wrap">
+      <video class="afv-video" id="afv-scroll-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="Beykoz Modern Villa architectural transformation film">
+        <source src="assets/videos/background-video.mp4" type="video/mp4"/>
+      </video>
     </div>
-    <div class="afv-grid">
-      <aside class="afv-info">
-        <div class="afv-info-top"><span>Residential · Private residence</span><strong>2026</strong></div>
-        <div class="afv-category">Featured architectural study</div>
-        <h2 class="afv-title" id="afv-title"><span>Beykoz</span><em>Modern Villa</em></h2>
-        <p class="afv-description">A contemporary home shaped by clear geometry, warm material contrasts, and carefully framed connections between interior life and the surrounding landscape.</p>
-        <div class="afv-details">
-          <div class="afv-detail"><span class="afv-detail-label">Location</span><span class="afv-detail-value">Beykoz, Istanbul</span></div>
-          <div class="afv-detail"><span class="afv-detail-label">Typology</span><span class="afv-detail-value">Private residence</span></div>
-          <div class="afv-detail"><span class="afv-detail-label">Design language</span><span class="afv-detail-value">Contemporary minimalism</span></div>
-          <div class="afv-detail"><span class="afv-detail-label">Visual scope</span><span class="afv-detail-value">Architecture · Interiors · Landscape</span></div>
-        </div>
-      </aside>
-      <div class="afv-media-column">
-        <div class="afv-frame">
-          <video class="afv-video" id="afv-scroll-video" muted playsinline preload="auto" disablepictureinpicture aria-label="Beykoz Modern Villa architectural transformation film">
-            <source src="assets/videos/background-video.mp4" type="video/mp4"/>
-          </video>
-          <div class="afv-loader" id="afv-loader">Preparing architectural sequence</div>
-        </div>
-        <div class="afv-media-footer"><span>Artivo · Beykoz residence</span><span class="afv-scroll-hint">Scroll to explore</span></div>
-        <div class="afv-progress" aria-hidden="true"><span class="afv-progress-fill" id="afv-progress-fill"></span></div>
+    <div class="afv-vignette" aria-hidden="true"></div>
+    <aside class="afv-info" aria-label="Project information">
+      <div class="afv-info-top"><span>Villa · Architectural Study</span><strong>2026</strong></div>
+      <div class="afv-category">ARTIVO · DESIGN IN MOTION</div>
+      <h2 class="afv-title">Beykoz<em>Modern Villa</em></h2>
+      <p class="afv-description">A contemporary residence shaped by refined geometry, natural materials, and a seamless relationship between architecture and landscape.</p>
+      <dl class="afv-details">
+        <dt>Location</dt><dd>Beykoz, Istanbul</dd>
+        <dt>Typology</dt><dd>Private residence</dd>
+        <dt>Design</dt><dd>Contemporary minimalism</dd>
+        <dt>Scope</dt><dd>Architecture · Interiors · Landscape</dd>
+      </dl>
+    </aside>
+    <div class="afv-scroll-cue">Scroll to explore <span>↓</span></div>
+    <div class="afv-loading" id="afv-loading">
+      <div class="afv-loading-card">
+        <div id="afv-loading-title">Preparing architectural sequence…</div>
+        <small id="afv-loading-text">Loading the film for scroll-controlled playback</small>
       </div>
     </div>
   </div>
@@ -1041,81 +1209,130 @@ body{background:var(--ivory);}
 </script>
 <script id="artivo-featured-villa-script">
 (() => {
-  const section = document.getElementById('artivo-featured-villa');
+  const chapter = document.getElementById('artivo-featured-villa');
+  const stage = document.getElementById('afv-stage');
   const video = document.getElementById('afv-scroll-video');
-  const progress = document.getElementById('afv-progress-fill');
-  if (!section || !video || section.dataset.scrollReady === 'true') return;
-  section.dataset.scrollReady = 'true';
+  const loading = document.getElementById('afv-loading');
+  const loadingTitle = document.getElementById('afv-loading-title');
+  const loadingText = document.getElementById('afv-loading-text');
+  if (!chapter || !stage || !video || chapter.dataset.scrubInitialized === 'true') return;
+  chapter.dataset.scrubInitialized = 'true';
 
   let duration = 0;
-  let initialized = false;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let raf = 0;
+  let metadataReady = false;
+  let seeking = false;
+  let desiredTime = 0;
+  let loadTimer = 0;
 
-  const setFrame = (value) => {
-    if (!duration || !Number.isFinite(duration)) return;
-    const p = Math.max(0, Math.min(1, value));
-    const target = Math.min(Math.max(0, duration - 0.04), duration * p);
-    if (video.readyState >= 1 && Math.abs(video.currentTime - target) > 0.035) {
-      try { video.currentTime = target; } catch (error) {}
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  function getProgress() {
+    const rect = chapter.getBoundingClientRect();
+    const travel = Math.max(1, chapter.offsetHeight - stage.offsetHeight);
+    return clamp(-rect.top / travel, 0, 1);
+  }
+
+  function hideLoading() {
+    if (loading) loading.classList.add('hide');
+  }
+
+  function showError(title, message) {
+    clearTimeout(loadTimer);
+    if (!loading) return;
+    loading.classList.remove('hide');
+    loading.classList.add('error');
+    if (loadingTitle) loadingTitle.textContent = title;
+    if (loadingText) loadingText.textContent = message;
+  }
+
+  // One seek at a time: while decoding, only the newest scroll target is kept.
+  // This prevents a queue of overlapping currentTime requests from building up.
+  function applySeek() {
+    if (!metadataReady || video.seeking || seeking) return;
+    const target = clamp(desiredTime, 0, Math.max(0, duration - 0.04));
+    if (Math.abs(video.currentTime - target) > 0.025) {
+      seeking = true;
+      try {
+        video.currentTime = target;
+      } catch (error) {
+        seeking = false;
+      }
     }
-    if (progress) progress.style.width = (p * 100).toFixed(2) + '%';
-  };
+  }
 
-  const initializeScrollPlayback = () => {
-    if (initialized || !Number.isFinite(video.duration) || video.duration <= 0) return;
-    initialized = true;
+  function render() {
+    raf = 0;
+    desiredTime = getProgress() * duration;
+    applySeek();
+  }
+
+  function scheduleRender() {
+    if (!raf) raf = requestAnimationFrame(render);
+  }
+
+  function onMetadataReady() {
+    if (metadataReady || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    metadataReady = true;
     duration = video.duration;
     video.pause();
-    section.classList.add('is-ready');
-
-    if (reducedMotion) {
-      setFrame(1);
-      return;
+    desiredTime = getProgress() * duration;
+    try {
+      if (Math.abs(video.currentTime - desiredTime) > 0.02) {
+        seeking = true;
+        video.currentTime = desiredTime;
+      }
+    } catch (error) {
+      seeking = false;
     }
+    clearTimeout(loadTimer);
+    scheduleRender();
+    if (video.readyState >= 2) hideLoading();
+  }
 
-    if (window.gsap && window.ScrollTrigger) {
-      window.gsap.registerPlugin(window.ScrollTrigger);
-      const isMobile = window.matchMedia('(max-width: 700px)').matches;
-      const playhead = { time: 0 };
-
-      window.gsap.to(playhead, {
-        time: duration,
-        ease: 'none',
-        onUpdate: () => setFrame(playhead.time / duration),
-        scrollTrigger: {
-          trigger: section,
-          start: isMobile ? 'top bottom' : 'top top',
-          end: () => isMobile
-            ? 'bottom top'
-            : '+=' + Math.max(window.innerHeight * 1.65, duration * 135),
-          pin: isMobile ? false : section,
-          pinSpacing: true,
-          scrub: 0.55,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onLeave: () => setFrame(1),
-          onLeaveBack: () => setFrame(0)
-        }
-      });
-
-      setFrame(0);
-      requestAnimationFrame(() => window.ScrollTrigger.refresh());
-    } else {
-      video.loop = true;
-      video.play().catch(() => {});
-      if (progress) progress.style.width = '100%';
-    }
-  };
-
-  video.addEventListener('loadedmetadata', initializeScrollPlayback, { once: true });
-  video.addEventListener('loadeddata', () => section.classList.add('is-ready'), { once: true });
-  video.addEventListener('error', () => {
-    section.classList.add('has-video-error');
-    const loader = document.getElementById('afv-loader');
-    if (loader) loader.textContent = 'Video could not be loaded';
+  video.addEventListener('loadedmetadata', onMetadataReady);
+  video.addEventListener('loadeddata', () => {
+    onMetadataReady();
+    hideLoading();
   }, { once: true });
+  video.addEventListener('canplay', () => {
+    onMetadataReady();
+    hideLoading();
+  }, { once: true });
+  video.addEventListener('seeked', () => {
+    seeking = false;
+    applySeek();
+  });
+  video.addEventListener('error', () => {
+    const code = video.error ? video.error.code : 0;
+    const messages = {
+      1: 'The browser stopped loading the video.',
+      2: 'The browser could not read the video file.',
+      3: 'The video could not be decoded.',
+      4: 'The video file was not found or its format is unsupported.'
+    };
+    showError('Video could not be loaded', messages[code] || 'An unexpected video loading error occurred.');
+  });
+  video.addEventListener('stalled', () => {
+    if (!metadataReady && loadingText) loadingText.textContent = 'The film is taking longer than expected to load…';
+  });
 
-  if (video.readyState >= 1) initializeScrollPlayback();
+  window.addEventListener('scroll', scheduleRender, { passive: true });
+  window.addEventListener('resize', scheduleRender, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleRender, { passive: true });
+  }
+
+  // Keep the pinned stage synchronized when the browser restores a scroll position.
+  window.addEventListener('pageshow', scheduleRender);
+  scheduleRender();
+  video.load();
+
+  loadTimer = window.setTimeout(() => {
+    if (!metadataReady) {
+      showError('The video is not responding', 'Check the connection and reload the page. The video is loaded from the assets/videos folder.');
+    }
+  }, 18000);
 })();
 </script>
 </body>
