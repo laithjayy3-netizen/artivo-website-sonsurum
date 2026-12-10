@@ -132,7 +132,8 @@ button{font:inherit}
 @media(max-width:700px){.site-header{padding:20px 22px}.menu-button{display:block;position:relative;z-index:32}.nav{display:none;position:absolute;top:100%;left:0;width:100%;padding:25px 22px 30px;background:rgba(25,27,23,.97);border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:24px}.nav.is-open{display:flex}.nav .nav-cta{margin-top:3px}.hero{min-height:760px;min-height:100svh}.hero-media video{object-position:60% center}.hero-inner{padding:155px 23px 30px}.hero h1{font-size:clamp(3.6rem,16vw,6rem);margin:25px 0 20px}.hero-bottom{display:block;margin-top:34px}.hero-copy{font-size:.91rem}.hero-actions{margin-top:25px;gap:18px}.hero-meta{margin-top:55px;font-size:.54rem}.intro-band{padding:80px 23px}.intro-main h2{font-size:clamp(2.7rem,12vw,4.7rem)}.intro-main p{font-size:.92rem;margin-top:24px}.ticker-group{gap:25px;padding-right:25px}.ticker-group span{font-size:1rem}.projects-section{padding:80px 12px 75px}.section-top{align-items:flex-start;flex-direction:column;margin:0 10px 30px}.section-top h2{font-size:clamp(3rem,13vw,5rem)}.project-grid{gap:8px}.project-card{aspect-ratio:.67}.project-card:nth-child(even){margin-top:22px}.project-info{padding:13px}.project-name{font-size:clamp(1rem,4vw,1.3rem)}.project-count{top:12px;left:12px}.project-category{font-size:.5rem;margin-bottom:7px}.project-enter{font-size:.5rem;margin-top:12px}.project-footnote{margin:34px 10px 0;font-size:.52rem}.philosophy-section{grid-template-columns:1fr;padding:82px 24px;gap:42px}.philosophy-copy h2{font-size:clamp(3.1rem,13vw,5.5rem)}.philosophy-visual video{aspect-ratio:1.05}.stats-section{padding:48px 24px}.stats-heading{display:block}.stats-heading span{display:block;margin-top:12px}.stats-grid{grid-template-columns:repeat(2,1fr)}.stat-item{padding:22px 10px 20px 0;border-bottom:1px solid rgba(25,27,23,.22)}.stat-item:nth-child(2){border-right:0}.stat-item:nth-child(3){padding-left:0}.stat-item:nth-child(4){border-right:0}.stat-number{font-size:clamp(2.8rem,12vw,4rem)}.stat-label{font-size:.55rem;line-height:1.5}.cta-section{padding:84px 24px}.cta-top{display:block;margin-bottom:32px}.cta-top .section-index{display:block;margin-bottom:20px}.cta-section h2{font-size:clamp(3.1rem,14vw,6rem)}.cta-bottom{align-items:flex-start;flex-direction:column}.footer{padding:58px 24px 22px}.footer-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 20px}.footer-columns>div:last-child{grid-column:1/-1}.footer-bottom{flex-direction:column;gap:10px}.button-solid{padding:15px 16px;font-size:.62rem}.text-link{font-size:.61rem}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.ticker-line{animation:none}.reveal{opacity:1;transform:none}}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script><style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script><style>
 /* ARTIVO — attached preview applied to the live index structure */
 :root{
   --ink:#191b17;--ink-2:#242720;--paper:#e9e6dc;--paper-2:#f2f0e8;--white:#faf9f4;
@@ -978,6 +979,13 @@ body{
   overflow-y:visible !important;
 }
 </style>
+<style id="artivo-smooth-scroll-styles">
+/* Lenis owns the scroll interpolation; avoid competing native smooth-scroll behavior. */
+html{scroll-behavior:auto!important}
+html.lenis,html.lenis body{height:auto}
+html.lenis.lenis-smooth{scroll-behavior:auto!important}
+</style>
+
 </head>
 <body><div class="custom-cursor" id="customCursor"></div><canvas aria-hidden="true" id="bgCanvas"></canvas><div aria-hidden="true" class="ambient-overlay"></div><div aria-hidden="true" class="intro-preserved" id="intro">
 <div class="intro-orbit intro-orbit-a"></div>
@@ -1221,28 +1229,28 @@ body{
 <script id="artivo-featured-villa-script">
 (() => {
   const chapter = document.getElementById('artivo-featured-villa');
-  const stage = document.getElementById('afv-stage');
   const video = document.getElementById('afv-scroll-video');
   const loading = document.getElementById('afv-loading');
   const loadingTitle = document.getElementById('afv-loading-title');
   const loadingText = document.getElementById('afv-loading-text');
-  if (!chapter || !stage || !video || chapter.dataset.scrubInitialized === 'true') return;
+  if (!chapter || !video || chapter.dataset.scrubInitialized === 'true') return;
   chapter.dataset.scrubInitialized = 'true';
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touchDevice = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 700px)').matches;
+  const sourceUrl = 'assets/videos/background-video.mp4';
+
   let duration = 0;
-  let raf = 0;
   let metadataReady = false;
   let seeking = false;
   let desiredTime = 0;
   let loadTimer = 0;
+  let objectUrl = null;
+  let lenis = null;
+  let scrubTween = null;
+  let fallbackRaf = 0;
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-
-  function getProgress() {
-    const rect = chapter.getBoundingClientRect();
-    const travel = Math.max(1, chapter.offsetHeight - stage.offsetHeight);
-    return clamp(-rect.top / travel, 0, 1);
-  }
 
   function hideLoading() {
     if (loading) loading.classList.add('hide');
@@ -1257,12 +1265,17 @@ body{
     if (loadingText) loadingText.textContent = message;
   }
 
-  // One seek at a time: while decoding, only the newest scroll target is kept.
-  // This prevents a queue of overlapping currentTime requests from building up.
+  function chapterProgress() {
+    const rect = chapter.getBoundingClientRect();
+    const travel = Math.max(1, chapter.offsetHeight - window.innerHeight);
+    return clamp(-rect.top / travel, 0, 1);
+  }
+
+  // Keep only one decode/seek operation in flight; the newest target replaces older scroll targets.
   function applySeek() {
     if (!metadataReady || video.seeking || seeking) return;
     const target = clamp(desiredTime, 0, Math.max(0, duration - 0.04));
-    if (Math.abs(video.currentTime - target) > 0.025) {
+    if (Math.abs(video.currentTime - target) > 0.035) {
       seeking = true;
       try {
         video.currentTime = target;
@@ -1272,48 +1285,123 @@ body{
     }
   }
 
-  function render() {
-    raf = 0;
-    desiredTime = getProgress() * duration;
+  function updateTarget(progress) {
+    desiredTime = clamp(progress, 0, 1) * duration;
     applySeek();
   }
 
-  function scheduleRender() {
-    if (!raf) raf = requestAnimationFrame(render);
+  function fallbackRender() {
+    fallbackRaf = 0;
+    if (metadataReady) updateTarget(chapterProgress());
   }
 
-  function onMetadataReady() {
+  function scheduleFallbackRender() {
+    if (!fallbackRaf) fallbackRaf = requestAnimationFrame(fallbackRender);
+  }
+
+  function initializeSmoothScroll() {
+    if (reducedMotion || !window.Lenis) return;
+
+    const options = touchDevice
+      ? {
+          syncTouch: true,
+          syncTouchLerp: 0.075,
+          touchMultiplier: 0.75,
+          touchInertiaMultiplier: 32,
+          lerp: 0.09,
+          wheelMultiplier: 0.9
+        }
+      : {
+          lerp: 0.085,
+          wheelMultiplier: 0.9,
+          smoothWheel: true
+        };
+
+    lenis = new window.Lenis(options);
+    window.__artivoLenis = lenis;
+
+    if (window.gsap) {
+      lenis.on('scroll', () => {
+        if (window.ScrollTrigger) window.ScrollTrigger.update();
+      });
+      window.gsap.ticker.add((time) => lenis.raf(time * 1000));
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      const rafLoop = (time) => {
+        lenis.raf(time);
+        requestAnimationFrame(rafLoop);
+      };
+      requestAnimationFrame(rafLoop);
+    }
+  }
+
+  function initializeScrub() {
+    if (!metadataReady || scrubTween) return;
+
+    const startProgress = chapterProgress();
+    const playhead = { progress: startProgress };
+
+    if (window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+
+      scrubTween = window.gsap.to(playhead, {
+        progress: 1,
+        ease: 'none',
+        onUpdate: () => updateTarget(playhead.progress),
+        scrollTrigger: {
+          trigger: chapter,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: reducedMotion ? 0 : (touchDevice ? 0.42 : 0.9),
+          pin: false,
+          invalidateOnRefresh: true,
+          onRefresh: (self) => {
+            playhead.progress = self.progress;
+            updateTarget(self.progress);
+          }
+        }
+      });
+
+      window.ScrollTrigger.refresh();
+    } else {
+      window.addEventListener('scroll', scheduleFallbackRender, { passive: true });
+      window.addEventListener('resize', scheduleFallbackRender, { passive: true });
+      scheduleFallbackRender();
+    }
+  }
+
+  video.addEventListener('loadedmetadata', () => {
     if (metadataReady || !Number.isFinite(video.duration) || video.duration <= 0) return;
     metadataReady = true;
     duration = video.duration;
     video.pause();
-    desiredTime = getProgress() * duration;
-    try {
-      if (Math.abs(video.currentTime - desiredTime) > 0.02) {
-        seeking = true;
-        video.currentTime = desiredTime;
-      }
-    } catch (error) {
-      seeking = false;
-    }
     clearTimeout(loadTimer);
-    scheduleRender();
+    desiredTime = chapterProgress() * duration;
+    try {
+      video.currentTime = desiredTime;
+    } catch (error) {}
+    initializeScrub();
     if (video.readyState >= 2) hideLoading();
-  }
+  });
 
-  video.addEventListener('loadedmetadata', onMetadataReady);
   video.addEventListener('loadeddata', () => {
-    onMetadataReady();
+    if (!metadataReady && Number.isFinite(video.duration) && video.duration > 0) {
+      metadataReady = true;
+      duration = video.duration;
+      video.pause();
+      initializeScrub();
+    }
     hideLoading();
   }, { once: true });
-  video.addEventListener('canplay', () => {
-    onMetadataReady();
-    hideLoading();
-  }, { once: true });
+
+  video.addEventListener('canplay', hideLoading, { once: true });
+
   video.addEventListener('seeked', () => {
     seeking = false;
-    applySeek();
+    // Catch up to the most recent eased scroll position, not every intermediate wheel/touch event.
+    if (Math.abs(desiredTime - video.currentTime) > 0.07) applySeek();
   });
+
   video.addEventListener('error', () => {
     const code = video.error ? video.error.code : 0;
     const messages = {
@@ -1324,26 +1412,50 @@ body{
     };
     showError('Video could not be loaded', messages[code] || 'An unexpected video loading error occurred.');
   });
-  video.addEventListener('stalled', () => {
-    if (!metadataReady && loadingText) loadingText.textContent = 'The film is taking longer than expected to load…';
-  });
 
-  window.addEventListener('scroll', scheduleRender, { passive: true });
-  window.addEventListener('resize', scheduleRender, { passive: true });
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', scheduleRender, { passive: true });
+  function loadFromBlob() {
+    // Download once into a Blob so random frame access is local rather than repeated HTTP range requests.
+    // If the browser blocks fetch/Blob for any reason, the normal same-origin video source remains the fallback.
+    fetch(sourceUrl, { cache: 'force-cache' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Video request failed: ' + response.status);
+        return response.blob();
+      })
+      .then((blob) => {
+        if (!blob.size) throw new Error('Empty video file');
+        objectUrl = URL.createObjectURL(blob);
+        video.removeAttribute('src');
+        video.src = objectUrl;
+        video.load();
+      })
+      .catch(() => {
+        video.src = sourceUrl;
+        video.load();
+      });
   }
 
-  // Keep the pinned stage synchronized when the browser restores a scroll position.
-  window.addEventListener('pageshow', scheduleRender);
-  scheduleRender();
-  video.load();
+  initializeSmoothScroll();
+  loadFromBlob();
+
+  window.addEventListener('resize', () => {
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    else scheduleFallbackRender();
+  }, { passive: true });
+
+  window.addEventListener('pageshow', () => {
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    else scheduleFallbackRender();
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }, { once: true });
 
   loadTimer = window.setTimeout(() => {
     if (!metadataReady) {
-      showError('The video is not responding', 'Check the connection and reload the page. The video is loaded from the assets/videos folder.');
+      showError('The video is taking too long to load', 'Check the connection and reload the page. The film is loaded from assets/videos/background-video.mp4.');
     }
-  }, 18000);
+  }, 20000);
 })();
 </script>
 </body>
