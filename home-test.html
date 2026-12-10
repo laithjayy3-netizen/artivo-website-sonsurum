@@ -1250,10 +1250,10 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touchDevice = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 700px)').matches;
   const videoUrl = 'assets/videos/background-video.mp4';
-  const mobileAtlasUrl = 'assets/video-frames/mobile-scrub-atlas.jpg';
+  const mobileAtlasUrl = 'assets/video-frames/mobile-scrub-atlas.webp';
 
   // 120 frames: 10 columns × 12 rows, 360 × 203 px per frame.
-  const atlasConfig = { columns: 10, rows: 12, count: 120, frameWidth: 360, frameHeight: 203, duration: 10 };
+  const atlasConfig = { columns: 10, rows: 24, count: 240, frameWidth: 256, frameHeight: 144, duration: 10 };
 
   let duration = 0;
   let metadataReady = false;
@@ -1382,8 +1382,8 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     duration = atlasConfig.duration;
     mobileCanvas = document.createElement('canvas');
     mobileCanvas.className = 'afv-video-canvas';
-    mobileCanvas.width = 720;
-    mobileCanvas.height = 405;
+    mobileCanvas.width = 768;
+    mobileCanvas.height = 432;
     mobileContext = mobileCanvas.getContext('2d',{alpha:false,desynchronized:true});
     if (!mobileContext) throw new Error('Canvas 2D context unavailable.');
     video.parentElement.appendChild(mobileCanvas);
@@ -1477,8 +1477,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     // StudiaZone-style mobile playback: draw pre-extracted frames instead of seeking a paused MP4.
     tryLoadMobileAtlas().then((ready) => {
       if (!ready) {
-        if (loadingText) loadingText.textContent = 'Mobile frame sequence unavailable; using video fallback…';
-        loadDesktopVideoBlob();
+        showError('Mobile frame sequence is not installed','Upload assets/video-frames/mobile-scrub-atlas.webp to the GitHub repository, then reload this test page.');
       }
     });
   } else {
