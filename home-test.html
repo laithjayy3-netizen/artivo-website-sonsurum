@@ -1046,10 +1046,11 @@ body{background:var(--ivory);}
   const progress = document.getElementById('afv-progress-fill');
   if (!section || !video || section.dataset.scrollReady === 'true') return;
   section.dataset.scrollReady = 'true';
+
   let duration = 0;
-  let triggerCreated = false;
-  let lastFrameRequest = -1;
+  let initialized = false;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   const setFrame = (value) => {
     if (!duration || !Number.isFinite(duration)) return;
     const p = Math.max(0, Math.min(1, value));
@@ -1059,34 +1060,44 @@ body{background:var(--ivory);}
     }
     if (progress) progress.style.width = (p * 100).toFixed(2) + '%';
   };
+
   const initializeScrollPlayback = () => {
-    if (triggerCreated || !Number.isFinite(video.duration) || video.duration <= 0) return;
-    triggerCreated = true;
+    if (initialized || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    initialized = true;
     duration = video.duration;
     video.pause();
     section.classList.add('is-ready');
-    if (reducedMotion) { setFrame(1); return; }
+
+    if (reducedMotion) {
+      setFrame(1);
+      return;
+    }
+
     if (window.gsap && window.ScrollTrigger) {
       window.gsap.registerPlugin(window.ScrollTrigger);
       const isMobile = window.matchMedia('(max-width: 700px)').matches;
-      window.ScrollTrigger.create({
-        trigger: section,
-        start: isMobile ? 'top bottom' : 'top top',
-        end: () => isMobile ? 'bottom top' : '+=' + Math.max(window.innerHeight * 1.65, duration * 135),
-        pin: isMobile ? false : section,
-        pinSpacing: true,
-        scrub: 0.45,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          if (Math.abs(self.progress - lastFrameRequest) > 0.001) {
-            lastFrameRequest = self.progress;
-            setFrame(self.progress);
-          }
-        },
-        onLeave: () => setFrame(1),
-        onLeaveBack: () => setFrame(0)
+      const playhead = { time: 0 };
+
+      window.gsap.to(playhead, {
+        time: duration,
+        ease: 'none',
+        onUpdate: () => setFrame(playhead.time / duration),
+        scrollTrigger: {
+          trigger: section,
+          start: isMobile ? 'top bottom' : 'top top',
+          end: () => isMobile
+            ? 'bottom top'
+            : '+=' + Math.max(window.innerHeight * 1.65, duration * 135),
+          pin: isMobile ? false : section,
+          pinSpacing: true,
+          scrub: 0.55,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onLeave: () => setFrame(1),
+          onLeaveBack: () => setFrame(0)
+        }
       });
+
       setFrame(0);
       requestAnimationFrame(() => window.ScrollTrigger.refresh());
     } else {
@@ -1095,6 +1106,7 @@ body{background:var(--ivory);}
       if (progress) progress.style.width = '100%';
     }
   };
+
   video.addEventListener('loadedmetadata', initializeScrollPlayback, { once: true });
   video.addEventListener('loadeddata', () => section.classList.add('is-ready'), { once: true });
   video.addEventListener('error', () => {
@@ -1102,6 +1114,7 @@ body{background:var(--ivory);}
     const loader = document.getElementById('afv-loader');
     if (loader) loader.textContent = 'Video could not be loaded';
   }, { once: true });
+
   if (video.readyState >= 1) initializeScrollPlayback();
 })();
 </script>
