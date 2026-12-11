@@ -1251,10 +1251,15 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touchDevice = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 700px)').matches;
   const videoUrl = 'assets/videos/background-video.mp4';
-  const mobileAtlasUrl = 'assets/video-frames/mobile-scrub-atlas.webp';
+  const mobileAtlasUrls = [
+    'assets/video-frames/mobile-atlas-01.webp',
+    'assets/video-frames/mobile-atlas-02.webp',
+    'assets/video-frames/mobile-atlas-03.webp',
+    'assets/video-frames/mobile-atlas-04.webp'
+  ];
 
-  // 120 frames: 10 columns × 12 rows, 256 × 144 px per frame (12 fps).
-  const atlasConfig = { columns: 10, rows: 12, count: 120, frameWidth: 256, frameHeight: 144, duration: 10 };
+  // 240 frames at the source video's native 24 fps, split into four small atlases.
+  const atlasConfig = { columns: 10, rows: 6, framesPerAtlas: 60, atlasCount: 4, count: 240, frameWidth: 256, frameHeight: 144, duration: 10 };
 
   let duration = 0;
   let metadataReady = false;
@@ -1264,7 +1269,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   let objectUrl = null;
   let lenis = null;
   let scrubTween = null;
-  let mobileAtlas = null;
+  let mobileAtlases = [];
   let mobileCanvas = null;
   let mobileContext = null;
   let lastMobileFrame = -1;
@@ -1285,27 +1290,33 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     if (loadingText) loadingText.textContent = message;
   }
 
+  let chapterTravel = 1;
+  function measureChapterTravel() {
+    chapterTravel = Math.max(1, chapter.offsetHeight - stage.offsetHeight);
+  }
   function chapterProgress() {
     const rect = chapter.getBoundingClientRect();
-    const travel = Math.max(1, chapter.offsetHeight - stage.offsetHeight);
-    return clamp(-rect.top / travel, 0, 1);
+    return clamp(-rect.top / chapterTravel, 0, 1);
   }
 
   function drawMobileFrame(progress) {
-    if (!mobileAtlas || !mobileContext || !mobileCanvas) return;
+    if (!mobileAtlases.length || !mobileContext || !mobileCanvas) return;
     const frame = Math.min(atlasConfig.count - 1, Math.round(clamp(progress, 0, 1) * (atlasConfig.count - 1)));
     if (frame === lastMobileFrame) return;
-    const column = frame % atlasConfig.columns;
-    const row = Math.floor(frame / atlasConfig.columns);
+    const atlasIndex = Math.floor(frame / atlasConfig.framesPerAtlas);
+    const localFrame = frame % atlasConfig.framesPerAtlas;
+    const atlas = mobileAtlases[atlasIndex];
+    if (!atlas) return;
+    const column = localFrame % atlasConfig.columns;
+    const row = Math.floor(localFrame / atlasConfig.columns);
     const sx = column * atlasConfig.frameWidth;
     const sy = row * atlasConfig.frameHeight;
-    mobileContext.clearRect(0, 0, mobileCanvas.width, mobileCanvas.height);
-    mobileContext.drawImage(mobileAtlas, sx, sy, atlasConfig.frameWidth, atlasConfig.frameHeight, 0, 0, mobileCanvas.width, mobileCanvas.height);
+    mobileContext.drawImage(atlas, sx, sy, atlasConfig.frameWidth, atlasConfig.frameHeight, 0, 0, mobileCanvas.width, mobileCanvas.height);
     lastMobileFrame = frame;
   }
 
   function applyVideoSeek() {
-    if (!metadataReady || video.seeking || seeking || mobileAtlas) return;
+    if (!metadataReady || video.seeking || seeking || mobileAtlases.length) return;
     const target = clamp(desiredTime, 0, Math.max(0, duration - 0.04));
     if (Math.abs(video.currentTime - target) > 0.035) {
       seeking = true;
@@ -1316,7 +1327,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 
   function updateTarget(progress) {
     const p = clamp(progress, 0, 1);
-    if (mobileAtlas) {
+    if (mobileAtlases.length) {
       drawMobileFrame(p);
       return;
     }
@@ -1386,8 +1397,8 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     }
   }
 
-  function activateMobileAtlas(image) {
-    mobileAtlas = image;
+  function activateMobileAtlases(images) {
+    mobileAtlases = images;
     duration = atlasConfig.duration;
     mobileCanvas = document.createElement('canvas');
     mobileCanvas.className = 'afv-video-canvas';
@@ -1404,23 +1415,31 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     hideLoading();
   }
 
-  function tryLoadMobileAtlas() {
-    return new Promise((resolve) => {
-      const image = new Image();
-      image.decoding = 'async';
-      image.onload = () => {
-        try {
-          if (image.naturalWidth !== atlasConfig.columns * atlasConfig.frameWidth ||
-              image.naturalHeight !== atlasConfig.rows * atlasConfig.frameHeight) {
-            throw new Error('Unexpected frame atlas dimensions.');
-          }
-          activateMobileAtlas(image);
-          resolve(true);
-        } catch (error) { resolve(false); }
-      };
-      image.onerror = () => resolve(false);
-      image.src = mobileAtlasUrl;
-    });
+  async function tryLoadMobileAtlases() {
+    try {
+      const images = await Promise.all(mobileAtlasUrls.map((url) => new Promise((resolve, reject) => {
+        const image = new Image();
+        image.decoding = 'async';
+        image.onload = async () => {
+          try {
+            if (typeof image.decode === 'function') await image.decode();
+            if (image.naturalWidth !== atlasConfig.columns * atlasConfig.frameWidth ||
+                image.naturalHeight !== atlasConfig.rows * atlasConfig.frameHeight) {
+              throw new Error('Unexpected mobile atlas dimensions: ' + url);
+            }
+            resolve(image);
+          } catch (error) { reject(error); }
+        };
+        image.onerror = () => reject(new Error('Could not load mobile atlas: ' + url));
+        image.src = url;
+      })));
+      if (images.length !== atlasConfig.atlasCount) throw new Error('Not all mobile frame atlases loaded.');
+      activateMobileAtlases(images);
+      return true;
+    } catch (error) {
+      console.error('[Artivo mobile frames]', error);
+      return false;
+    }
   }
 
   function loadDesktopVideoBlob() {
@@ -1470,7 +1489,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     if (Math.abs(desiredTime - video.currentTime) > 0.07) applyVideoSeek();
   });
   video.addEventListener('error',() => {
-    if (mobileAtlas) return;
+    if (mobileAtlases.length) return;
     const code = video.error ? video.error.code : 0;
     const messages = {
       1:'The browser stopped loading the video.',
@@ -1481,10 +1500,11 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     showError('Video could not be loaded',messages[code] || 'An unexpected video loading error occurred.');
   });
 
+  measureChapterTravel();
   initializeSmoothScroll();
   if (touchDevice) {
     // StudiaZone-style mobile playback: draw pre-extracted frames instead of seeking a paused MP4.
-    tryLoadMobileAtlas().then((ready) => {
+    tryLoadMobileAtlases().then((ready) => {
       if (!ready) {
         showError('Mobile sequence is temporarily unavailable','The optimized mobile frame sequence could not be loaded. Please reload in a moment.');
       }
@@ -1494,10 +1514,12 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   }
 
   window.addEventListener('resize',() => {
+    measureChapterTravel();
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     else scheduleFallbackRender();
   },{passive:true});
   window.addEventListener('pageshow',() => {
+    measureChapterTravel();
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     else scheduleFallbackRender();
   });
