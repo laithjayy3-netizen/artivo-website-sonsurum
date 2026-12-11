@@ -1,4 +1,4 @@
-name: Build mobile scroll-scrub frame atlas
+name: Build mobile scroll-scrub frame atlases
 
 on:
   push:
@@ -31,30 +31,40 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Generate optimized 120-frame WebP atlas
+      - name: Generate four 24-fps mobile atlases
         run: |
           set -euo pipefail
           mkdir -p assets/video-frames
+          rm -f assets/video-frames/mobile-atlas-*.webp
+
+          # 240 sequential frames at 24 fps, split into four 60-frame sheets.
+          # Each sheet is only 2560x864 (10 columns x 6 rows), reducing
+          # single-image decode and GPU texture pressure on mobile devices.
           ffmpeg -hide_banner -loglevel error -y \
             -i assets/videos/background-video.mp4 \
-            -an -vf "fps=12,scale=256:144:force_original_aspect_ratio=decrease,pad=256:144:(ow-iw)/2:(oh-ih)/2,tile=10x12:nb_frames=120:padding=0:margin=0" \
-            -frames:v 1 -c:v libwebp -quality 78 -compression_level 6 \
-            assets/video-frames/mobile-scrub-atlas.webp
-          dimensions="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 assets/video-frames/mobile-scrub-atlas.webp)"
-          test "$dimensions" = "2560x1728"
-          test -s assets/video-frames/mobile-scrub-atlas.webp
-          echo "Generated atlas: $dimensions"
-          du -h assets/video-frames/mobile-scrub-atlas.webp
+            -an \
+            -vf "fps=24,scale=256:144:force_original_aspect_ratio=decrease,pad=256:144:(ow-iw)/2:(oh-ih)/2,tile=10x6:nb_frames=60:padding=0:margin=0" \
+            -frames:v 4 -vsync 0 \
+            -c:v libwebp -quality 78 -compression_level 6 \
+            assets/video-frames/mobile-atlas-%02d.webp
 
-      - name: Commit generated atlas
+          for file in assets/video-frames/mobile-atlas-01.webp assets/video-frames/mobile-atlas-02.webp assets/video-frames/mobile-atlas-03.webp assets/video-frames/mobile-atlas-04.webp; do
+            test -s "$file"
+            dimensions="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$file")"
+            test "$dimensions" = "2560x864"
+            echo "$file : $dimensions"
+          done
+          du -h assets/video-frames/mobile-atlas-*.webp
+
+      - name: Commit generated atlases
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/video-frames/mobile-scrub-atlas.webp
+          git add assets/video-frames/mobile-atlas-*.webp
           if git diff --cached --quiet; then
-            echo "Atlas is already up to date."
+            echo "Mobile atlases are already up to date."
             exit 0
           fi
-          git commit -m "Generate optimized mobile scroll-scrub frame atlas"
+          git commit -m "Generate 24fps mobile scroll-scrub atlases"
           git push origin HEAD:main
