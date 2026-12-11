@@ -740,6 +740,262 @@ body{background:var(--ivory);}
 }
 </style>
 
+
+<style id="artivo-featured-villa-styles">
+/* ARTIVO — full-bleed pinned architectural film */
+.afv-chapter{
+  position:relative;
+  width:100%;
+  height:720vh;
+  height:720svh;
+  margin:0;
+  padding:0;
+  background:#060b1a;
+  isolation:isolate;
+}
+.afv-stage{
+  position:sticky;
+  top:0;
+  width:100%;
+  height:100vh;
+  height:100svh;
+  min-height:0;
+  overflow:hidden;
+  background:#060b1a;
+  isolation:isolate;
+  touch-action:pan-y;
+}
+.afv-video-wrap{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:#060b1a;
+}
+.afv-video{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  aspect-ratio:16 / 9;
+  object-fit:contain;
+  object-position:center center;
+  background:#060b1a;
+  transform:translateZ(0);
+  backface-visibility:hidden;
+}
+.afv-vignette{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(6,11,26,.88) 0%,rgba(6,11,26,.62) 24%,rgba(6,11,26,.24) 46%,rgba(6,11,26,0) 72%),
+    linear-gradient(0deg,rgba(6,11,26,.3),transparent 32%);
+}
+.afv-info{
+  position:absolute;
+  left:clamp(20px,4vw,64px);
+  top:50%;
+  transform:translateY(-50%);
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  width:min(390px,calc(100% - 40px));
+  max-height:calc(100% - 48px);
+  overflow:auto;
+  padding:clamp(23px,2.35vw,30px);
+  border:1px solid rgba(235,235,235,.2);
+  border-radius:26px;
+  color:#f5f5f7;
+  background:linear-gradient(145deg,rgba(55,55,55,.42),rgba(12,12,12,.34));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 58px rgba(0,0,0,.32);
+  backdrop-filter:blur(17px) saturate(100%);
+  -webkit-backdrop-filter:blur(17px) saturate(100%);
+  scrollbar-width:none;
+}
+.afv-info::-webkit-scrollbar{display:none}
+.afv-info-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  color:#a1a7b8;
+  font-size:12px;
+  line-height:1.4;
+}
+.afv-info-top strong{font-weight:500;color:#a1a7b8}
+.afv-category{
+  color:#c9a27a;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.09em;
+}
+.afv-title{
+  margin:0;
+  color:#f5f5f7;
+  font:700 clamp(37px,4vw,58px)/.98 var(--display,"Manrope",sans-serif);
+  letter-spacing:-.055em;
+}
+.afv-title em{
+  display:block;
+  margin-top:3px;
+  color:#e2c79f;
+  font:700 .86em/.98 var(--display,"Manrope",sans-serif);
+  font-style:normal;
+  letter-spacing:-.05em;
+}
+.afv-description{
+  margin:0;
+  color:#a1a7b8;
+  font-size:13px;
+  line-height:1.65;
+  text-wrap:pretty;
+}
+.afv-details{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:8px 16px;
+  margin:0;
+  font-size:13px;
+  line-height:1.5;
+}
+.afv-details dt{color:#a1a7b8}
+.afv-details dd{margin:0;color:#f0f1f5}
+.afv-scroll-cue{
+  position:absolute;
+  right:clamp(20px,4vw,64px);
+  bottom:30px;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 16px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:999px;
+  color:rgba(245,245,247,.88);
+  background:rgba(8,15,32,.38);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  font-size:12px;
+  letter-spacing:.03em;
+  pointer-events:none;
+}
+.afv-scroll-cue span{color:#e2c79f;font-size:16px;line-height:1}
+.afv-loading{
+  position:absolute;
+  inset:0;
+  z-index:10;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  color:#a1a7b8;
+  background:rgba(6,11,26,.88);
+  text-align:center;
+  font-size:13px;
+  letter-spacing:.02em;
+  transition:opacity .35s ease,visibility .35s ease;
+}
+.afv-loading-card{
+  max-width:400px;
+  padding:20px 24px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:20px;
+  background:rgba(11,20,43,.9);
+  box-shadow:0 18px 60px rgba(0,0,0,.35);
+}
+.afv-loading small{
+  display:block;
+  margin-top:8px;
+  color:#a1a7b8;
+  font-size:11px;
+  line-height:1.55;
+}
+.afv-loading.hide{opacity:0;visibility:hidden;pointer-events:none}
+.afv-loading.error{opacity:1;visibility:visible;background:rgba(6,11,26,.94);color:#e2c79f}
+@media(max-width:1000px){
+  .afv-info{left:clamp(18px,3vw,32px);width:min(365px,calc(100% - 36px))}
+}
+@media(max-width:700px){
+  /* Keep the sticky travel distance stable while mobile browser chrome expands/collapses. */
+  .afv-chapter{height:720svh}
+  .afv-stage{height:100svh;min-height:0}
+  .afv-video{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:center 43%;
+  }
+  .afv-vignette{
+    background:linear-gradient(0deg,rgba(6,11,26,.28),transparent 32%);
+  }
+  .afv-info{
+    left:12px;
+    right:auto;
+    bottom:max(14px,env(safe-area-inset-bottom));
+    top:auto;
+    transform:none;
+    width:min(340px,calc(100% - 24px));
+    max-height:46svh;
+    gap:9px;
+    padding:16px 17px 15px;
+    border-radius:21px;
+    background:linear-gradient(145deg,rgba(55,55,55,.42),rgba(12,12,12,.34));
+  }
+  .afv-info-top{font-size:10px}
+  .afv-category{font-size:10px;letter-spacing:.08em}
+  .afv-title{font-size:clamp(30px,8.7vw,38px)}
+  .afv-description{display:none}
+  .afv-details{gap:5px 12px;font-size:11px;line-height:1.4}
+  .afv-scroll-cue{display:none}
+}
+@media(max-width:390px){
+  .afv-info{left:10px;width:min(320px,calc(100% - 20px));padding:14px 15px}
+  .afv-info-top{font-size:9px}
+  .afv-title{font-size:30px}
+  .afv-details{font-size:10px}
+}
+@media(max-height:650px) and (max-width:700px){
+  .afv-info{max-height:42svh;gap:7px;padding:12px 14px}
+  .afv-category{font-size:9px}
+  .afv-title{font-size:28px}
+  .afv-details{font-size:10px;gap:4px 10px}
+}
+</style>
+<style id="artivo-smooth-scroll-styles">
+/* Lenis owns the scroll interpolation; avoid competing native smooth-scroll behavior. */
+html{scroll-behavior:auto!important}
+html.lenis,html.lenis body{height:auto}
+html.lenis.lenis-smooth{scroll-behavior:auto!important}
+
+.afv-stage.has-mobile-frames .afv-video{display:none}
+.afv-video-canvas{
+  position:absolute;left:50%;top:50%;
+  width:min(100vw,calc(100svh * 16 / 9));
+  height:auto;max-width:100%;max-height:100%;
+  aspect-ratio:16/9;display:none;transform:translate(-50%,-50%);
+  background:#060b1a;
+}
+.afv-stage.has-mobile-frames .afv-video-canvas{display:block}
+</style>
+<style id="artivo-sticky-overflow-fix">
+/* Sticky-scroll fix:
+   The page previously applied overflow-x:hidden to BOTH html and body.
+   That can create an unintended scrolling ancestor and prevent the pinned
+   video stage from following the viewport, leaving only the long dark chapter.
+   clip hides horizontal overflow without creating a new scroll container. */
+html,
+body{
+  overflow-x:clip !important;
+  overflow-y:visible !important;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 </head>
 <body><div class="custom-cursor" id="customCursor"></div><canvas aria-hidden="true" id="bgCanvas"></canvas><div aria-hidden="true" class="ambient-overlay"></div><div aria-hidden="true" class="intro-preserved" id="intro">
 <div class="intro-orbit intro-orbit-a"></div>
@@ -789,6 +1045,35 @@ body{background:var(--ivory);}
 <a class="project-card reveal delay-3" href="project-detail.html?id=9"><img alt="Luxurious Master Bedroom" loading="eager" src="assets/images/home/project4.jpg"/><span class="project-count">04 — 04</span><div class="project-info"><span class="project-category">Residential</span><h3 class="project-name">Luxurious Master Bedroom</h3><span class="project-enter">Enter project</span></div></a>
 </div>
 <div class="project-footnote"><span>Selected residential projects</span><span>Concept · Detail · Atmosphere</span></div>
+</section>
+<section class="afv-chapter" id="artivo-featured-villa" aria-label="Beykoz Modern Villa architectural transformation">
+  <div class="afv-stage" id="afv-stage">
+    <div class="afv-video-wrap">
+      <video class="afv-video" id="afv-scroll-video" muted playsinline webkit-playsinline preload="none" disablepictureinpicture aria-label="Beykoz Modern Villa architectural transformation film">
+        <source src="assets/videos/background-video.mp4" type="video/mp4"/>
+      </video>
+    </div>
+    <div class="afv-vignette" aria-hidden="true"></div>
+    <aside class="afv-info" aria-label="Project information">
+      <div class="afv-info-top"><span>Villa · Architectural Study</span><strong>2026</strong></div>
+      <div class="afv-category">ARTIVO · DESIGN IN MOTION</div>
+      <h2 class="afv-title">Beykoz<em>Modern Villa</em></h2>
+      <p class="afv-description">A contemporary residence shaped by refined geometry, natural materials, and a seamless relationship between architecture and landscape.</p>
+      <dl class="afv-details">
+        <dt>Location</dt><dd>Beykoz, Istanbul</dd>
+        <dt>Typology</dt><dd>Private residence</dd>
+        <dt>Design</dt><dd>Contemporary minimalism</dd>
+        <dt>Scope</dt><dd>Architecture · Interiors · Landscape</dd>
+      </dl>
+    </aside>
+    <div class="afv-scroll-cue">Scroll to explore <span>↓</span></div>
+    <div class="afv-loading" id="afv-loading">
+      <div class="afv-loading-card">
+        <div id="afv-loading-title">Preparing architectural sequence…</div>
+        <small id="afv-loading-text">Loading the film for scroll-controlled playback</small>
+      </div>
+    </div>
+  </div>
 </section>
 <section class="philosophy-section" id="philosophy">
 <div class="philosophy-copy reveal"><div class="eyebrow">05 / Our philosophy</div><h2>Architecture as <em>Poetry in Stone</em></h2><p>Our approach marries bold vision with quiet restraint, creating spaces that speak softly but leave lasting impressions.</p></div>
@@ -949,6 +1234,461 @@ body{background:var(--ivory);}
     el.style.textWrap = 'pretty';
   });
   balance('.intro-main p, .philosophy-copy p, .cta-bottom p, .hero-copy');
+})();
+</script>
+<script id="artivo-featured-villa-script">
+(() => {
+  const chapter = document.getElementById('artivo-featured-villa');
+  const stage = document.getElementById('afv-stage');
+  const video = document.getElementById('afv-scroll-video');
+  const loading = document.getElementById('afv-loading');
+  const loadingTitle = document.getElementById('afv-loading-title');
+  const loadingText = document.getElementById('afv-loading-text');
+  if (!chapter || !stage || !video || chapter.dataset.scrubInitialized === 'true') return;
+  chapter.dataset.scrubInitialized = 'true';
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touchDevice = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 700px)').matches;
+  const videoUrl = 'assets/videos/background-video.mp4';
+  const mobileAtlasUrls = [
+    'assets/video-frames/mobile-atlas-01.webp',
+    'assets/video-frames/mobile-atlas-02.webp',
+    'assets/video-frames/mobile-atlas-03.webp',
+    'assets/video-frames/mobile-atlas-04.webp',
+    'assets/video-frames/mobile-atlas-05.webp',
+    'assets/video-frames/mobile-atlas-06.webp',
+    'assets/video-frames/mobile-atlas-07.webp',
+    'assets/video-frames/mobile-atlas-08.webp'
+  ];
+
+  // 240 frames at 24 fps. Each frame is 768x432, split into eight 30-frame atlases.
+  const atlasConfig = {
+    columns: 5, rows: 6, framesPerAtlas: 30, atlasCount: 8,
+    count: 240, frameWidth: 768, frameHeight: 432, duration: 10
+  };
+
+  let duration = 0;
+  let metadataReady = false;
+  let seeking = false;
+  let desiredTime = 0;
+  let loadTimer = 0;
+  let objectUrl = null;
+  let lenis = null;
+  let scrubTween = null;
+  let mobileCanvas = null;
+  let mobileContext = null;
+  let lastMobileFrame = -1;
+  let requestedMobileFrame = 0;
+  let latestMobileProgress = 0;
+  let fallbackRaf = 0;
+  const mobileAtlasCache = new Map();
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  function hideLoading() {
+    if (loading) loading.classList.add('hide');
+  }
+
+  function showError(title, message) {
+    clearTimeout(loadTimer);
+    if (!loading) return;
+    loading.classList.remove('hide');
+    loading.classList.add('error');
+    if (loadingTitle) loadingTitle.textContent = title;
+    if (loadingText) loadingText.textContent = message;
+  }
+
+  let chapterTravel = 1;
+  function measureChapterTravel() {
+    chapterTravel = Math.max(1, chapter.offsetHeight - stage.offsetHeight);
+  }
+  function chapterProgress() {
+    const rect = chapter.getBoundingClientRect();
+    return clamp(-rect.top / chapterTravel, 0, 1);
+  }
+
+  function trimMobileAtlasCache(keepIndexes) {
+    const keep = new Set(keepIndexes);
+    for (const [index, entry] of mobileAtlasCache) {
+      if (mobileAtlasCache.size <= 2) break;
+      // Never evict an image while it is still decoding.
+      if (!keep.has(index) && entry.image) mobileAtlasCache.delete(index);
+    }
+  }
+
+  function loadMobileAtlas(index) {
+    if (index < 0 || index >= atlasConfig.atlasCount) {
+      return Promise.reject(new Error('Mobile atlas index is out of range.'));
+    }
+
+    const cached = mobileAtlasCache.get(index);
+    if (cached) {
+      mobileAtlasCache.delete(index);
+      mobileAtlasCache.set(index, cached);
+      return cached.promise;
+    }
+
+    const entry = { image: null, promise: null };
+    entry.promise = new Promise((resolve, reject) => {
+      const image = new Image();
+      image.decoding = 'async';
+
+      image.onload = async () => {
+        try {
+          if (typeof image.decode === 'function') await image.decode();
+          const expectedWidth = atlasConfig.columns * atlasConfig.frameWidth;
+          const expectedHeight = atlasConfig.rows * atlasConfig.frameHeight;
+
+          if (image.naturalWidth !== expectedWidth || image.naturalHeight !== expectedHeight) {
+            throw new Error('Unexpected high-resolution atlas dimensions: ' + mobileAtlasUrls[index]);
+          }
+
+          entry.image = image;
+          resolve(image);
+        } catch (error) {
+          mobileAtlasCache.delete(index);
+          reject(error);
+        }
+      };
+
+      image.onerror = () => {
+        mobileAtlasCache.delete(index);
+        reject(new Error('Could not load mobile atlas: ' + mobileAtlasUrls[index]));
+      };
+
+      image.src = mobileAtlasUrls[index];
+    });
+
+    mobileAtlasCache.set(index, entry);
+    trimMobileAtlasCache([index, currentMobileAtlasIndex()]);
+    return entry.promise;
+  }
+
+  function currentMobileAtlasIndex() {
+    return Math.floor(requestedMobileFrame / atlasConfig.framesPerAtlas);
+  }
+
+  function drawLoadedMobileFrame(frame, atlas) {
+    if (!mobileContext || !mobileCanvas || frame !== requestedMobileFrame) return;
+
+    const localFrame = frame % atlasConfig.framesPerAtlas;
+    const column = localFrame % atlasConfig.columns;
+    const row = Math.floor(localFrame / atlasConfig.columns);
+    const sx = column * atlasConfig.frameWidth;
+    const sy = row * atlasConfig.frameHeight;
+
+    mobileContext.drawImage(
+      atlas,
+      sx, sy, atlasConfig.frameWidth, atlasConfig.frameHeight,
+      0, 0, mobileCanvas.width, mobileCanvas.height
+    );
+
+    lastMobileFrame = frame;
+  }
+
+  function drawMobileFrame(progress) {
+    if (!mobileContext || !mobileCanvas) return;
+
+    latestMobileProgress = clamp(progress, 0, 1);
+    const frame = Math.min(
+      atlasConfig.count - 1,
+      Math.round(latestMobileProgress * (atlasConfig.count - 1))
+    );
+
+    requestedMobileFrame = frame;
+    if (frame === lastMobileFrame) return;
+
+    const atlasIndex = Math.floor(frame / atlasConfig.framesPerAtlas);
+    const localFrame = frame % atlasConfig.framesPerAtlas;
+    const keepIndexes = [atlasIndex];
+
+    // Load the next atlas shortly before reaching its first frame.
+    if (localFrame >= atlasConfig.framesPerAtlas - 8 && atlasIndex + 1 < atlasConfig.atlasCount) {
+      keepIndexes.push(atlasIndex + 1);
+    }
+
+    // Retain the previous atlas near a boundary for immediate reverse scrolling.
+    if (localFrame <= 5 && atlasIndex > 0) keepIndexes.push(atlasIndex - 1);
+
+    trimMobileAtlasCache(keepIndexes);
+
+    loadMobileAtlas(atlasIndex)
+      .then((atlas) => {
+        drawLoadedMobileFrame(frame, atlas);
+        trimMobileAtlasCache(keepIndexes);
+      })
+      .catch((error) => {
+        console.error('[Artivo mobile atlas]', error);
+        showError(
+          'Mobile frames could not be decoded',
+          'The high-resolution frame set could not be loaded. Reload the page to retry.'
+        );
+      });
+
+    if (keepIndexes.length > 1) {
+      for (const neighbour of keepIndexes.slice(1)) {
+        loadMobileAtlas(neighbour).catch((error) => {
+          console.warn('[Artivo mobile atlas preload]', error);
+        });
+      }
+    }
+  }
+
+  function applyVideoSeek() {
+    if (!metadataReady || video.seeking || seeking || touchDevice) return;
+
+    const target = clamp(desiredTime, 0, Math.max(0, duration - 0.04));
+    if (Math.abs(video.currentTime - target) > 0.035) {
+      seeking = true;
+      try {
+        video.currentTime = target;
+      } catch (error) {
+        seeking = false;
+      }
+    }
+  }
+
+  function updateTarget(progress) {
+    const p = clamp(progress, 0, 1);
+
+    if (touchDevice && mobileContext) {
+      drawMobileFrame(p);
+      return;
+    }
+
+    desiredTime = p * duration;
+    applyVideoSeek();
+  }
+
+  function fallbackRender() {
+    fallbackRaf = 0;
+    if (metadataReady) updateTarget(chapterProgress());
+  }
+
+  function scheduleFallbackRender() {
+    if (!fallbackRaf) fallbackRaf = requestAnimationFrame(fallbackRender);
+  }
+
+  function initializeSmoothScroll() {
+    // Desktop scroll feel is intentionally retained unchanged.
+    if (reducedMotion || touchDevice || !window.Lenis) return;
+
+    lenis = new window.Lenis({
+      lerp: 0.085,
+      wheelMultiplier: 0.9,
+      smoothWheel: true
+    });
+
+    window.__artivoLenis = lenis;
+
+    if (window.gsap) {
+      lenis.on('scroll', () => {
+        if (window.ScrollTrigger) window.ScrollTrigger.update();
+      });
+      window.gsap.ticker.add((time) => lenis.raf(time * 1000));
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      const rafLoop = (time) => {
+        lenis.raf(time);
+        requestAnimationFrame(rafLoop);
+      };
+      requestAnimationFrame(rafLoop);
+    }
+  }
+
+  function initializeScrub() {
+    if (!metadataReady || scrubTween) return;
+
+    if (touchDevice) {
+      // Native touch scrolling + one rAF sample; the canvas draws decoded high-resolution frames.
+      window.addEventListener('scroll', scheduleFallbackRender, { passive: true });
+      window.addEventListener('resize', scheduleFallbackRender, { passive: true });
+      scheduleFallbackRender();
+      return;
+    }
+
+    const playhead = { progress: chapterProgress() };
+
+    if (window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+
+      scrubTween = window.gsap.to(playhead, {
+        progress: 1,
+        ease: 'none',
+        onUpdate: () => updateTarget(playhead.progress),
+        scrollTrigger: {
+          trigger: chapter,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: reducedMotion ? 0 : 0.9,
+          pin: false,
+          invalidateOnRefresh: true,
+          onRefresh: (self) => {
+            playhead.progress = self.progress;
+            updateTarget(self.progress);
+          }
+        }
+      });
+
+      window.ScrollTrigger.refresh();
+      updateTarget(chapterProgress());
+    } else {
+      window.addEventListener('scroll', scheduleFallbackRender, { passive: true });
+      window.addEventListener('resize', scheduleFallbackRender, { passive: true });
+      scheduleFallbackRender();
+    }
+  }
+
+  function activateMobileFrameCanvas() {
+    duration = atlasConfig.duration;
+    mobileCanvas = document.createElement('canvas');
+    mobileCanvas.className = 'afv-video-canvas';
+    // Render at 2x the 720x405 frame size for crisp display on high-density phones.
+    mobileCanvas.width = 1440;
+    mobileCanvas.height = 810;
+
+    mobileContext = mobileCanvas.getContext('2d', {
+      alpha: false,
+      desynchronized: true
+    });
+
+    if (!mobileContext) throw new Error('Canvas 2D context unavailable.');
+
+    video.parentElement.appendChild(mobileCanvas);
+    stage.classList.add('has-mobile-frames');
+    metadataReady = true;
+    lastMobileFrame = -1;
+    initializeScrub();
+  }
+
+  async function tryLoadMobileAtlases() {
+    try {
+      activateMobileFrameCanvas();
+
+      // Only the first atlas is required initially; later sheets load on demand.
+      await loadMobileAtlas(0);
+      // Use the atlas matching the user's restored/current scroll position.
+      drawMobileFrame(chapterProgress());
+      hideLoading();
+      return true;
+    } catch (error) {
+      console.error('[Artivo mobile frames]', error);
+      return false;
+    }
+  }
+
+  function loadDesktopVideoBlob() {
+    fetch(videoUrl, { cache: 'force-cache' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Video request failed: ' + response.status);
+        return response.blob();
+      })
+      .then((blob) => {
+        if (!blob.size) throw new Error('Empty video file.');
+        objectUrl = URL.createObjectURL(blob);
+        video.removeAttribute('src');
+        video.src = objectUrl;
+        video.load();
+      })
+      .catch(() => {
+        video.src = videoUrl;
+        video.load();
+      });
+  }
+
+  video.addEventListener('loadedmetadata', () => {
+    if (touchDevice || !Number.isFinite(video.duration) || video.duration <= 0) return;
+
+    metadataReady = true;
+    duration = video.duration;
+    video.pause();
+    clearTimeout(loadTimer);
+    desiredTime = chapterProgress() * duration;
+
+    try {
+      video.currentTime = desiredTime;
+    } catch (error) {}
+
+    initializeScrub();
+    if (video.readyState >= 2) hideLoading();
+  });
+
+  video.addEventListener('loadeddata', () => {
+    if (touchDevice) return;
+
+    if (!metadataReady && Number.isFinite(video.duration) && video.duration > 0) {
+      metadataReady = true;
+      duration = video.duration;
+      video.pause();
+      initializeScrub();
+    }
+    hideLoading();
+  }, { once: true });
+
+  video.addEventListener('canplay', () => {
+    if (!touchDevice) hideLoading();
+  }, { once: true });
+
+  video.addEventListener('seeked', () => {
+    seeking = false;
+    if (Math.abs(desiredTime - video.currentTime) > 0.07) applyVideoSeek();
+  });
+
+  video.addEventListener('error', () => {
+    if (touchDevice) return;
+
+    const code = video.error ? video.error.code : 0;
+    const messages = {
+      1: 'The browser stopped loading the video.',
+      2: 'The browser could not read the video file.',
+      3: 'The video could not be decoded.',
+      4: 'The video file was not found or its format is unsupported.'
+    };
+
+    showError('Video could not be loaded', messages[code] || 'An unexpected video loading error occurred.');
+  });
+
+  measureChapterTravel();
+  initializeSmoothScroll();
+
+  if (touchDevice) {
+    // Mobile uses 768x432 pre-rendered frames. It never seeks the paused MP4.
+    tryLoadMobileAtlases().then((ready) => {
+      if (!ready) {
+        showError(
+          'High-resolution mobile frames are unavailable',
+          'The optimized frame atlases could not be loaded. Please reload the page.'
+        );
+      }
+    });
+  } else {
+    loadDesktopVideoBlob();
+  }
+
+  window.addEventListener('resize', () => {
+    measureChapterTravel();
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    else scheduleFallbackRender();
+  }, { passive: true });
+
+  window.addEventListener('pageshow', () => {
+    measureChapterTravel();
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    else scheduleFallbackRender();
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }, { once: true });
+
+  loadTimer = window.setTimeout(() => {
+    if (!metadataReady) {
+      showError(
+        'The video is taking too long to load',
+        'Check the connection and reload the page. The required media is loaded from the assets folder.'
+      );
+    }
+  }, 20000);
 })();
 </script>
 </body>
