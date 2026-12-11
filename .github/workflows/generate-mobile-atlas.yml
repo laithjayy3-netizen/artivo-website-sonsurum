@@ -1,4 +1,4 @@
-name: Build mobile scroll-scrub frame atlases
+name: Build high-resolution mobile scroll-scrub atlases
 
 on:
   push:
@@ -31,27 +31,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Generate four 24-fps mobile atlases
+      - name: Generate eight high-resolution 24-fps mobile atlases
         run: |
           set -euo pipefail
           mkdir -p assets/video-frames
           rm -f assets/video-frames/mobile-atlas-*.webp
 
-          # 240 sequential frames at 24 fps, split into four 60-frame sheets.
-          # Each sheet is only 2560x864 (10 columns x 6 rows), reducing
-          # single-image decode and GPU texture pressure on mobile devices.
+          # 240 sequential frames at 24 fps, split into eight 30-frame sheets.
+          # Each source frame is 768x432 (near-native mobile display resolution).
+          # 5x6 tiles produce 3840x2592 sheets, within common mobile texture limits.
           ffmpeg -hide_banner -loglevel error -y \
             -i assets/videos/background-video.mp4 \
             -an \
-            -vf "fps=24,scale=256:144:force_original_aspect_ratio=decrease,pad=256:144:(ow-iw)/2:(oh-ih)/2,tile=10x6:nb_frames=60:padding=0:margin=0" \
-            -frames:v 4 -vsync 0 \
-            -c:v libwebp -quality 78 -compression_level 6 \
+            -vf "fps=24,scale=768:432:force_original_aspect_ratio=decrease,pad=768:432:(ow-iw)/2:(oh-ih)/2,tile=5x6:nb_frames=30:padding=0:margin=0" \
+            -frames:v 8 -vsync 0 \
+            -c:v libwebp -quality 88 -compression_level 6 \
             assets/video-frames/mobile-atlas-%02d.webp
 
-          for file in assets/video-frames/mobile-atlas-01.webp assets/video-frames/mobile-atlas-02.webp assets/video-frames/mobile-atlas-03.webp assets/video-frames/mobile-atlas-04.webp; do
+          for file in assets/video-frames/mobile-atlas-01.webp assets/video-frames/mobile-atlas-02.webp assets/video-frames/mobile-atlas-03.webp assets/video-frames/mobile-atlas-04.webp assets/video-frames/mobile-atlas-05.webp assets/video-frames/mobile-atlas-06.webp assets/video-frames/mobile-atlas-07.webp assets/video-frames/mobile-atlas-08.webp; do
             test -s "$file"
             dimensions="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$file")"
-            test "$dimensions" = "2560x864"
+            test "$dimensions" = "3840x2592"
             echo "$file : $dimensions"
           done
           du -h assets/video-frames/mobile-atlas-*.webp
@@ -60,15 +60,13 @@ jobs:
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
           git add assets/video-frames/mobile-atlas-*.webp
           if git diff --cached --quiet; then
             echo "Mobile atlases are already up to date."
             exit 0
           fi
-          git commit -m "Generate 24fps mobile scroll-scrub atlases"
-          # Page/code edits may land while the frame sheets are being rendered.
-          # Rebase the generated binary assets onto the latest main before pushing.
+          git commit -m "Generate high-resolution 24fps mobile frame atlases"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
