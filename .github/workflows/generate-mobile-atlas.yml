@@ -67,4 +67,8 @@ jobs:
             exit 0
           fi
           git commit -m "Generate 24fps mobile scroll-scrub atlases"
+          # Page/code edits may land while the frame sheets are being rendered.
+          # Rebase the generated binary assets onto the latest main before pushing.
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
