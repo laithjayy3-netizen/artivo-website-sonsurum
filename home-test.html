@@ -1567,9 +1567,8 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
       activateMobileFrameCanvas();
 
       // Only the first atlas is required initially; later sheets load on demand.
-      const first = await loadMobileAtlas(0);
-      const currentFrame = Math.round(chapterProgress() * (atlasConfig.count - 1));
-      drawLoadedMobileFrame(currentFrame, first);
+      await loadMobileAtlas(0);
+      // Use the atlas matching the user's restored/current scroll position.
       drawMobileFrame(chapterProgress());
       hideLoading();
       return true;
