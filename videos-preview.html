@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191b17">
+  <title>Artivo — Selected Works Video Preview</title>
+  <style>
+    :root{color-scheme:dark;--bg:#191b17;--panel:#242720;--paper:#f2f0e8;--muted:#a9aa9e;--accent:#c9d2a4;--line:rgba(233,230,220,.14)}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--paper);font-family:Arial,Helvetica,sans-serif}
+    .wrap{width:min(1440px,calc(100% - 48px));margin:auto;padding:56px 0 72px}
+    header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:30px}
+    .eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+    h1{font-size:clamp(34px,5vw,64px);line-height:.98;letter-spacing:-.06em;font-weight:500;margin:0}
+    h1 em{font-family:Georgia,serif;font-weight:400;color:var(--accent)}
+    .meta{font-size:12px;line-height:1.7;color:var(--muted);text-align:right}
+    .notice{background:rgba(201,210,164,.07);border:1px solid rgba(201,210,164,.2);padding:14px 17px;color:#dce2c9;font-size:13px;line-height:1.6;margin-bottom:26px}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .card{min-width:0;background:var(--panel);border:1px solid var(--line);padding:12px}
+    .card-top{display:flex;justify-content:space-between;align-items:center;padding:3px 2px 12px}
+    .number{font-size:11px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+    .filename{font-size:11px;color:var(--muted);font-family:ui-monospace,monospace}
+    video{display:block;width:100%;aspect-ratio:9/16;object-fit:contain;background:#10110f}
+    .card-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px 2px}
+    .label{font-size:12px;color:var(--paper)}
+    .path{font-size:10px;color:var(--muted);font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+    footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:16px}
+    @media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.wrap{width:min(100% - 28px,520px);padding:32px 0 48px}header{display:block}.meta{text-align:left;margin-top:16px}.grid{grid-template-columns:1fr;gap:14px}.card{padding:10px}.card video{max-height:72vh}footer{display:block}footer span{display:block;margin-top:7px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">ARTIVO · INTERNAL PREVIEW</div>
+        <h1>Selected <em>Works.</em><br>Video Library</h1>
+      </div>
+      <div class="meta">13 individual videos<br>720 × 1280 · 24 fps<br>Original files remain separate</div>
+    </header>
+    <div class="notice">Preview page only. Each video is loaded from <strong>assets/videos/</strong> and can be played independently. This page does not change the live homepage.</div>
+    <section class="grid" aria-label="Selected Works video previews">
+            <article class="card">
+        <div class="card-top"><span class="number">VIDEO 01</span><span class="filename">1.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/1.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 01</span><span class="path">/1.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 02</span><span class="filename">2.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/2.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 02</span><span class="path">/2.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 03</span><span class="filename">3.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/3.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 03</span><span class="path">/3.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 04</span><span class="filename">4.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/4.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 04</span><span class="path">/4.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 05</span><span class="filename">5.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/5.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 05</span><span class="path">/5.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 06</span><span class="filename">6.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/6.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 06</span><span class="path">/6.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 07</span><span class="filename">7.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/7.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 07</span><span class="path">/7.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 08</span><span class="filename">8.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/8.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 08</span><span class="path">/8.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 09</span><span class="filename">9.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/9.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 09</span><span class="path">/9.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 10</span><span class="filename">10.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/10.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 10</span><span class="path">/10.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 11</span><span class="filename">11.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/11.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 11</span><span class="path">/11.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 12</span><span class="filename">12.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/12.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 12</span><span class="path">/12.mp4</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="number">VIDEO 13</span><span class="filename">13.mp4</span></div>
+        <video controls playsinline preload="metadata">
+          <source src="assets/videos/13.mp4" type="video/mp4">
+          Your browser does not support HTML video.
+        </video>
+        <div class="card-bottom"><span class="label">Selected Works · 13</span><span class="path">/13.mp4</span></div>
+      </article>
+    </section>
+    <footer><span>ARTIVO ARCHITECTURE</span><span>Standalone video preview · 2026</span></footer>
+  </main>
+  <script>
+    // Pause the other previews when a video starts, keeping playback focused.
+    document.querySelectorAll("video").forEach(current => {
+      current.addEventListener("play", () => {
+        document.querySelectorAll("video").forEach(other => {
+          if (other !== current) other.pause();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
